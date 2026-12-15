@@ -1,0 +1,37 @@
+seed: 42
+
+paths:
+  data_root: data
+  results_root: results
+  figures_root: figures
+
+classical:
+  max_image_dim: 640
+  canny_sigma: 0.33
+  hough_rho: 1.0
+  hough_theta_deg: 1.0
+  hough_threshold: 25
+  hough_min_line_length_frac: 0.03
+  hough_max_line_gap_frac: 0.015
+  max_segments: 300
+  ransac_iterations: 400
+  ransac_angle_thresh_deg: 2.5
+  bootstrap_restarts: 5
+  irls_iters: 10
+  irls_huber_deg: 2.0
+
+failure_prediction:
+  primary_horizon_thresh: 0.05       # 5% of image height (HLW / AR standard)
+  primary_gravity_thresh_deg: 5.0    # 5 degrees 3D gravity / tilt error
+  sensitivity_horizon_thresh: [0.03, 0.05, 0.10]
+  splits:
+    train_frac: 0.50
+    cal_frac: 0.25
+    test_frac: 0.25
+  conformal_alphas: [0.05, 0.10, 0.15, 0.20]
+  target_coverages: [0.50, 0.60, 0.70, 0.80, 0.90]
+
+geocalib:
+  weights: pinhole
+  device: auto
+  max_eval_images_per_dataset: 1000  # Set null to run full 2,000 if desired

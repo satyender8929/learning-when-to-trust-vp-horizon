@@ -1,0 +1,23 @@
+# Core Scientific & Computer Vision
+numpy>=1.24,<2.0
+scipy>=1.11
+opencv-python>=4.8
+pillow>=10.0
+pandas>=2.0
+pyyaml>=6.0
+tqdm>=4.65
+
+# Machine Learning & Calibration
+scikit-learn>=1.4
+
+# Deep Learning & GeoCalib (ECCV 2024)
+torch>=2.0
+torchvision>=0.15
+timm>=0.9
+kornia>=0.7
+omegaconf>=2.3
+matplotlib>=3.8
+seaborn>=0.13
+
+# Presentation & Report Generation
+python-pptx>=0.6.23

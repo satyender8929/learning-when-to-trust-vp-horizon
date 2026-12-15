@@ -1,0 +1,16 @@
+{
+  "n_images": 50,
+  "classical_baseline_ms": 9.59691165946424,
+  "classical_baseline_median_ms": 7.994187995791435,
+  "classical_length_msac_ms": 7.814833421143703,
+  "classical_length_msac_median_ms": 7.507021495257504,
+  "classical_manhattan_ortho_ms": 10.752493196632713,
+  "classical_manhattan_ortho_median_ms": 10.090542491525412,
+  "classical_irls_full_ms": 18.33565498527605,
+  "classical_irls_full_median_ms": 18.181061997893266,
+  "classical_irls_noboot_ms": 11.310634999535978,
+  "geocalib_cpu_ms": 1757.561892174029,
+  "geocalib_cpu_median_ms": 1740.6879375048447,
+  "geocalib_mps_ms": 381.9065471984989,
+  "geocalib_mps_median_ms": 384.99608350684866
+}
