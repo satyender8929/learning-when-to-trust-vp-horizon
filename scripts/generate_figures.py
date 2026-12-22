@@ -3,6 +3,7 @@
 Generate publication-quality vector PDF + 300 DPI PNG figures from real experimental results.
 
 Figures created in `figures/`:
+  0. fig0_pipeline_overview.(pdf|png)       — End-to-end gated classical-neural AR architecture diagram
   1. fig1_research_gap.(pdf|png)            — Silent failure vs line count + heavy error tail CDF
   2. fig2_ransac_ablations.(pdf|png)        — YorkUrbanDB VP accuracy curves + cross-dataset RANSAC ablations
   3. fig3_calibration_reliability.(pdf|png) — ROC comparison + before/after probability calibration reliability
@@ -19,6 +20,7 @@ from pathlib import Path
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.patches import FancyBboxPatch, Polygon
 import numpy as np
 import pandas as pd
 from sklearn.metrics import roc_curve, auc
@@ -224,7 +226,7 @@ def fig1_research_gap() -> None:
 
 
 def fig2_ransac_ablations() -> None:
-    """Person A: YorkUrbanDB VP Cumulative Accuracy + Cross-Dataset RANSAC Ablation Bars."""
+    """YorkUrbanDB VP Cumulative Accuracy + Cross-Dataset RANSAC Ablation Bars."""
     fig, axes = plt.subplots(1, 2, figsize=(11.2, 4.1))
 
     # Panel (a): YorkUrbanDB VP accuracy curve (0 to 10 deg)
@@ -302,7 +304,7 @@ def fig2_ransac_ablations() -> None:
 
 
 def fig3_calibration_reliability(gate_data: dict) -> None:
-    """Person B: Failure-Detection ROC + Reliability Diagrams Before/After Calibration."""
+    """Failure-Detection ROC + Reliability Diagrams Before/After Calibration."""
     # Show MegaDepth2k if available, else LaMAR2k; actually show BOTH datasets in a crisp 1x2!
     ds_avail = list(gate_data["in_domain"].keys())
     ds_show = "lamar2k" if "lamar2k" in ds_avail else ds_avail[0]
@@ -634,6 +636,133 @@ def fig5_ablations_cross_conformal(gate_data: dict) -> None:
     save_fig(fig, "fig5_ablations_cross_conformal")
 
 
+def fig0_pipeline_overview() -> None:
+    """Publication-quality vector architecture diagram of the end-to-end gated AR pipeline."""
+    fig, ax = plt.subplots(figsize=(11.4, 3.65))
+    ax.set_xlim(0, 11.4)
+    ax.set_ylim(0, 3.65)
+    ax.axis("off")
+
+    def draw_box(x, y, w, h, title, body, fc, ec, title_color=None, lw=1.4, fontsize_t=8.6, fontsize_b=7.4):
+        box = FancyBboxPatch(
+            (x, y), w, h,
+            boxstyle="round,pad=0.04,rounding_size=0.10",
+            facecolor=fc, edgecolor=ec, linewidth=lw, zorder=2,
+        )
+        ax.add_patch(box)
+        tc = title_color if title_color else ec
+        ax.text(x + w / 2.0, y + h - 0.24, title, ha="center", va="top",
+                fontsize=fontsize_t, fontweight="bold", color=tc, zorder=3)
+        if body:
+            ax.text(x + w / 2.0, y + (h - 0.34) / 2.0, body, ha="center", va="center",
+                    fontsize=fontsize_b, color="#1F2937", linespacing=1.28, zorder=3)
+
+    def draw_arrow(x1, y1, x2, y2, color="#475569", lw=1.4, style="-|>", rad=0.0, label=None, lx=0, ly=0, lcolor=None):
+        ax.annotate(
+            "", xy=(x2, y2), xytext=(x1, y1),
+            arrowprops=dict(
+                arrowstyle=style, color=color, lw=lw,
+                connectionstyle=f"arc3,rad={rad}", shrinkA=0, shrinkB=0,
+            ),
+            zorder=4,
+        )
+        if label:
+            ax.text(lx, ly, label, ha="center", va="center", fontsize=7.3,
+                    fontweight="bold", color=lcolor or color,
+                    bbox=dict(boxstyle="round,pad=0.15", fc="white", ec="none", alpha=0.9), zorder=5)
+
+    # Background group bands
+    band1 = FancyBboxPatch((1.58, 0.22), 2.58, 3.22, boxstyle="round,pad=0.04,rounding_size=0.12",
+                           facecolor="#F0F6FB", edgecolor="#B8D4EA", linewidth=1.0, linestyle="--", zorder=1)
+    band2 = FancyBboxPatch((4.40, 0.22), 3.32, 3.22, boxstyle="round,pad=0.04,rounding_size=0.12",
+                           facecolor="#FFF7F2", edgecolor="#F0C0A8", linewidth=1.0, linestyle="--", zorder=1)
+    band3 = FancyBboxPatch((7.96, 0.22), 3.30, 3.22, boxstyle="round,pad=0.04,rounding_size=0.12",
+                           facecolor="#F1FAF6", edgecolor="#A8DFC9", linewidth=1.0, linestyle="--", zorder=1)
+    for b in (band1, band2, band3):
+        ax.add_patch(b)
+
+    ax.text(2.87, 3.30, "Stage 1: Classical VP (18.3 ms CPU)", ha="center", va="center",
+            fontsize=8.0, fontweight="bold", color=PAL["blue"], zorder=3)
+    ax.text(6.06, 3.30, "Stage 2: White-Box Failure Gate (<1.2 ms)", ha="center", va="center",
+            fontsize=8.0, fontweight="bold", color=PAL["red"], zorder=3)
+    ax.text(9.61, 3.30, "Stage 3: Selective AR Gating", ha="center", va="center",
+            fontsize=8.0, fontweight="bold", color=PAL["green"], zorder=3)
+
+    # Input block
+    draw_box(
+        0.10, 1.12, 1.26, 1.40,
+        "Input Frame",
+        "RGB Image $I$\n($\\max\\,640$ px)\n+ Intrinsics $K$\n(AR API / Prior)",
+        fc="#F8FAFC", ec=PAL["navy"], title_color=PAL["navy"],
+    )
+
+    # Stage 1 blocks (Classical V3)
+    draw_box(
+        1.73, 1.98, 2.28, 1.08,
+        "Canny + HoughP",
+        "Adaptive edges ($\\sigma{=}0.33$)\nSegments & normals $\\mathbf{n}_i$\nEdge/coherence maps",
+        fc="white", ec=PAL["blue"],
+    )
+    draw_box(
+        1.73, 0.42, 2.28, 1.25,
+        "V3: SO(3) MSAC + IRLS",
+        "Length-weighted 3-line\n$SO(3)$ RANSAC + $\\mathfrak{so}(3)$ IRLS\n$\\rightarrow\\,\\hat{\\mathbf{u}},\\,\\hat{\\mathbf{l}}_h$, Fisher $H$, $5{\\times}$ Boot",
+        fc="white", ec=PAL["blue"],
+    )
+
+    # Stage 2 blocks (45 Features + Calibrated Gate)
+    draw_box(
+        4.54, 1.92, 3.04, 1.14,
+        "45 Zero-NN Diagnostic Cues",
+        "Line stats (11) · RANSAC consensus (14)\nFisher $H$ & $5{\\times}$ bootstrap spread (9)\nScene structure (7) · Geom. priors (4)",
+        fc="white", ec=PAL["amber"], title_color="#B45309",
+    )
+    draw_box(
+        4.54, 0.42, 3.04, 1.18,
+        "Calibrated Ensemble + LTT",
+        "Soft-vote (LR + RF + HistGBM)\nPost-hoc Platt calibration $\\rightarrow\\,\\hat{p}_{\\mathrm{fail}}\\in[0,1]$\nConformal LTT threshold $\\theta^*(\\alpha,\\,\\delta)$",
+        fc="white", ec=PAL["red"],
+    )
+
+    # Decision diamond
+    cx, cy = 8.52, 1.82
+    dx, dy = 0.50, 0.48
+    diamond = Polygon(
+        [(cx, cy + dy), (cx + dx, cy), (cx, cy - dy), (cx - dx, cy)],
+        closed=True, facecolor="#FFFBEB", edgecolor=PAL["navy"], linewidth=1.5, zorder=3,
+    )
+    ax.add_patch(diamond)
+    ax.text(cx, cy, "$\\hat{p}_{\\mathrm{fail}} \\leq \\theta^*$?", ha="center", va="center",
+            fontsize=7.5, fontweight="bold", color=PAL["navy"], zorder=4)
+
+    # Stage 3 outputs (Trust vs Reject)
+    draw_box(
+        9.22, 2.02, 1.94, 1.04,
+        "TRUST (~80% Frames)",
+        "Output Classical V3 ($\\hat{\\mathbf{u}},\\,\\hat{\\mathbf{l}}_h$)\nSkip neural network\nLatency: 18.3 ms CPU",
+        fc="#E6F7F1", ec=PAL["green"], title_color="#047857",
+    )
+    draw_box(
+        9.22, 0.42, 1.94, 1.24,
+        "REJECT (~20% Frames)",
+        "Mode A: Safe AR Abstain\nMode B: GeoCalib Fallback\n(382 ms MPS / 1.76 s CPU)",
+        fc="#FEF2EE", ec=PAL["red"], title_color="#B91C1C",
+    )
+
+    # Arrows
+    draw_arrow(1.36, 2.25, 1.73, 2.50, color=PAL["navy"])
+    draw_arrow(2.87, 1.98, 2.87, 1.67, color=PAL["blue"])
+    draw_arrow(4.01, 2.52, 4.54, 2.52, color=PAL["blue"])
+    draw_arrow(4.01, 1.05, 4.54, 2.15, color=PAL["blue"])
+    draw_arrow(6.06, 1.92, 6.06, 1.60, color=PAL["red"])
+    draw_arrow(7.58, 1.01, 8.22, 1.54, color=PAL["red"])
+    draw_arrow(8.84, 2.06, 9.22, 2.48, color=PAL["green"], label="Yes", lx=8.98, ly=2.48, lcolor="#047857")
+    draw_arrow(8.84, 1.58, 9.22, 1.12, color=PAL["red"], label="No", lx=8.98, ly=1.18, lcolor="#B91C1C")
+
+    plt.tight_layout(pad=0.2)
+    save_fig(fig, "fig0_pipeline_overview")
+
+
 def main() -> int:
     setup_style()
     gate_path = RESULTS / "gate_evaluation_full.json"
@@ -643,6 +772,7 @@ def main() -> int:
         gate_data = json.load(f)
 
     print("Generating publication figures...")
+    fig0_pipeline_overview()
     fig1_research_gap()
     fig2_ransac_ablations()
     fig3_calibration_reliability(gate_data)

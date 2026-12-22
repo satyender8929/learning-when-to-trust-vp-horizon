@@ -1,1 +1,1 @@
-"""Person A: Classical edge/line extraction, RANSAC vanishing-point & horizon estimation."""
+"""Classical edge/line extraction, RANSAC vanishing-point & horizon estimation."""

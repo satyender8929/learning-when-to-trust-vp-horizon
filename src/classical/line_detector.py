@@ -1,4 +1,4 @@
-"""Person A: Adaptive Canny + Probabilistic Hough line segment detector and fast edge diagnostics."""
+"""Adaptive Canny + Probabilistic Hough line segment detector and fast edge diagnostics."""
 
 from __future__ import annotations
 

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Person B: Calibrated Failure Prediction, Conformal Risk Control, Cross-Dataset Transfer,
+Calibrated Failure Prediction, Conformal Risk Control, Cross-Dataset Transfer,
 Feature-Group Ablations, and Hybrid Classical-GeoCalib Gating Evaluation.
 
 Reads:
-  - results/classical_features_<dataset>.csv         (Person A calibrated AR mode)
-  - results/classical_features_<dataset>_uncal.csv   (Person A uncalibrated mode)
-  - results/geocalib_<dataset>.csv                   (Person B GeoCalib benchmark)
+  - results/classical_features_<dataset>.csv         (calibrated AR mode)
+  - results/classical_features_<dataset>_uncal.csv   (uncalibrated mode)
+  - results/geocalib_<dataset>.csv                   (GeoCalib benchmark)
 
 Writes:
   - results/gate_evaluation_full.json                (complete structured experimental results)
@@ -593,7 +593,7 @@ def evaluate_cross_dataset(
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Train & evaluate Person B calibrated failure prediction & gating.")
+    parser = argparse.ArgumentParser(description="Train & evaluate calibrated failure prediction & gating.")
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "default.yaml")
     parser.add_argument(
         "--datasets",
@@ -775,7 +775,7 @@ def main() -> int:
     with open(results_root / "gate_evaluation_full.json", "w") as f:
         json.dump(full_payload, f, indent=2)
 
-    print(f"\n[DONE] Saved complete Person B evaluation suite to {results_root / 'gate_evaluation_full.json'}")
+    print(f"\n[DONE] Saved complete evaluation suite to {results_root / 'gate_evaluation_full.json'}")
     return 0
 
 

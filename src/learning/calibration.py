@@ -1,4 +1,4 @@
-"""Person B: Post-hoc probability calibration and finite-sample Conformal Selective Risk Control."""
+"""Post-hoc probability calibration and finite-sample Conformal Selective Risk Control."""
 
 from __future__ import annotations
 

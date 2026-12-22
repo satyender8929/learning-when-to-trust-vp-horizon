@@ -1,13 +1,14 @@
 # Learning When to Trust: Calibrated Failure Prediction for Vanishing-Point Camera Orientation and Horizon Estimation from a Single Image
 
-**MSc Computer Vision Project — Framed for Real-Time Augmented Reality (AR)**
+**CS7GV1 Computer Vision Project — Framed for Real-Time Augmented Reality (AR)**  
+**Authors:** Satyender Singh & Atharv Virmani · School of Computer Science and Statistics, Trinity College Dublin
 
 Classical vanishing-point (VP) horizon & gravity estimation (Canny + Probabilistic Hough + RANSAC) runs at real-time CPU speeds (**18.3 ms/frame**, ~55 FPS) and reaches sub-degree precision on architectural scenes—actually surpassing GeoCalib (ECCV 2024) in median gravity accuracy on YorkUrbanDB (**0.75°** vs. **0.88°**). Yet it **fails silently** by 20°–60° on trees, sky, clutter, and close-ups with zero confidence warning.
 
 We bridge fast classical geometry and robust deep calibration via:
-1. **Three Principled Classical RANSAC Upgrades (Person A):** Length-Weighted MSAC, Minimal 3-Line $SO(3)$ Manhattan RANSAC, and Lie-Algebra $\mathfrak{so}(3)$ Huber-IRLS (which also yields the $3\times 3$ Fisher Information Hessian for free).
-2. **Calibrated Failure Prediction & Conformal Selective Risk Control (Person B):** 45 zero-NN geometric, consensus, jackknife-stability, and Fisher-conditioning cues (<1 ms) + post-hoc Platt scaling + finite-sample Learn-Then-Test (LTT) risk guarantees.
-3. **Hybrid Classical–Neural AR Gating (Person B):** Routes only risky frames to GeoCalib—or abstains cleanly in the AR HUD.
+1. **Three Principled Classical RANSAC Upgrades:** Length-Weighted MSAC, Minimal 3-Line $SO(3)$ Manhattan RANSAC, and Lie-Algebra $\mathfrak{so}(3)$ Huber-IRLS (which also yields the $3\times 3$ Fisher Information Hessian for free).
+2. **Calibrated Failure Prediction & Conformal Selective Risk Control:** 45 zero-NN geometric, consensus, jackknife-stability, and Fisher-conditioning cues (<1 ms) + post-hoc Platt scaling + finite-sample Learn-Then-Test (LTT) risk guarantees.
+3. **Hybrid Classical–Neural AR Gating:** Routes only risky frames to GeoCalib—or abstains cleanly in the AR HUD.
 
 ---
 
@@ -23,7 +24,7 @@ We bridge fast classical geometry and robust deep calibration via:
 
 ## Key Verified Results (4,102 Real-World Images)
 
-### 1. Person A — YorkUrbanDB Progressive RANSAC Ablations ($n=102$)
+### 1. Classical Pipeline — YorkUrbanDB Progressive RANSAC Ablations ($n=102$)
 | Variant | VP Median Err ↓ | AA@3° ↑ | AA@5° ↑ | AA@10° ↑ | Horizon AUC@0.25 ↑ | Gravity Median ↓ |
 |---|---:|---:|---:|---:|---:|---:|
 | V0 Baseline (Unweighted RANSAC) | 2.36° | 30.9% | 44.5% | 59.9% | 68.2% | 1.80° |
@@ -32,7 +33,7 @@ We bridge fast classical geometry and robust deep calibration via:
 | **V3 + $\mathfrak{so}(3)$ Huber-IRLS (Ours)** | **0.90°** | **60.2%** | **72.5%** | **83.3%** | **84.5%** | **0.75°** |
 | GeoCalib (Deep, ECCV 2024) | — | — | — | — | 90.4% | 0.88° |
 
-### 2. Person B — Failure Prediction, Calibration & Cross-Dataset Generalization
+### 2. Calibrated Failure Prediction, Risk Control & Cross-Dataset Generalization
 - **LaMAR2k AR Test ($n=500$):** AUROC = **0.928** (vs. Line Count **0.602**), ECE = **0.039**, AURC = **0.0301** (vs. Line Count **0.1165**, Oracle **0.0188**).
 - **MegaDepth2k Wild Test ($n=500$):** AUROC = **0.905**, ECE = **0.032**, AURC = **0.1552**; @80% coverage cuts horizon error by **26.4%**.
 - **Zero-Shot Cross-Dataset Transfer:** MegaDepth2k → LaMAR2k achieves **0.895 AUROC** (100-shot Platt recalibration ECE = **0.027**); LaMAR2k → MegaDepth2k achieves **0.867 AUROC** (100-shot ECE = **0.047**).
@@ -41,36 +42,39 @@ We bridge fast classical geometry and robust deep calibration via:
 
 ---
 
-## Repository Structure & Two-Person Ownership
+## Repository Structure
 
 ```
 CVP/
 ├── configs/default.yaml                  # Unified hyperparameters & split ratios
 ├── src/
 │   ├── datasets/                         # YorkUrbanDB, LaMAR2k, MegaDepth2k & drop-in HLW adapter
-│   ├── classical/                        # [Person A] Adaptive Canny+Hough, V0–V3 RANSAC/SO(3)/IRLS, metrics
-│   ├── learning/                         # [Person B] 45 diagnostic features, calibration, LTT conformal risk, gating
-│   ├── baselines/                        # [Person B] ETH Zurich GeoCalib (ECCV 2024) wrapper
-│   └── ar_demo/                          # [Both] 3D virtual ground-plane grid, AR cube & confidence HUD
+│   ├── classical/                        # Adaptive Canny+Hough, V0–V3 RANSAC/SO(3)/IRLS, metrics
+│   ├── learning/                         # 45 diagnostic features, calibration, LTT conformal risk, gating
+│   ├── baselines/                        # ETH Zurich GeoCalib (ECCV 2024) wrapper
+│   └── ar_demo/                          # 3D virtual ground-plane grid, AR cube & confidence HUD
 ├── scripts/
 │   ├── download_datasets.py              # Downloads & verifies YorkUrbanDB, LaMAR2k, MegaDepth2k
-│   ├── run_classical_benchmark.py        # [Person A] Runs V0–V3 ablations + uncalibrated mode + feature extraction
-│   ├── run_geocalib_benchmark.py         # [Person B] Runs pretrained GeoCalib across all 3 benchmarks
+│   ├── run_classical_benchmark.py        # Runs V0–V3 ablations + uncalibrated mode + feature extraction
+│   ├── run_geocalib_benchmark.py         # Runs pretrained GeoCalib across all 3 benchmarks
 │   ├── benchmark_latency.py              # Uncontended single-process CPU & MPS timing benchmark
-│   ├── train_and_evaluate_gate.py        # [Person B] Full model suite, calibration, LTT, cross-dataset & Pareto
+│   ├── train_and_evaluate_gate.py        # Full model suite, calibration, LTT, cross-dataset & Pareto
 │   ├── generate_figures.py               # Generates vector PDF & 300 DPI PNG publication figures
 │   ├── run_ar_demo.py                    # Generates qualitative AR ground-plane/cube comparison panel
 │   └── demo_single_image.py              # Live single-image AR gated horizon & cube CLI demo
 ├── tests/test_geometry_and_calibration.py# Unit tests (geometry invariants, synthetic V3 recovery, calibration)
 ├── results/                              # Saved CSV/JSON benchmark outputs & model metrics
-├── figures/                              # Publication-ready figures (fig1–fig6 PDF & PNG) + AR demo frames
-├── report/
-│   ├── main.tex                          # 5-page CVPR/IEEE-style two-column LaTeX source
-│   ├── references.bib                    # Verified BibTeX citations
-│   └── main.pdf                          # Compiled 5-page academic report PDF
+├── figures/                              # Publication-ready figures (fig0–fig6 PDF & PNG) + AR demo frames
+├── latex_report/                         # Standalone Overleaf-ready CS7GV1 LaTeX project
+│   ├── main.tex                          # CS7GV1 two-column CVPR-style LaTeX source
+│   ├── cs7gv1.sty                        # CS7GV1 report style matching module guidelines
+│   ├── main.bib                          # Verified BibTeX citations
+│   ├── figures/                          # Local vector figures for one-click Overleaf compilation
+│   └── main.pdf                          # Compiled academic report PDF
+├── report/                               # Report builder script & format guidelines
 └── presentation/
-    ├── presentation.pptx                 # 14-slide (12-minute) presentation deck (Person A / Person B split)
-    └── speaker_script.md                 # Timed 12-minute verbatim talk script + Examiner Q&A cheat-sheet
+    ├── presentation.pptx                 # 14-slide (12-minute) presentation deck
+    └── speaker_script.md                 # Timed 12-minute presentation script + Examiner Q&A guide
 ```
 
 ---
@@ -84,20 +88,20 @@ CVP/
 # 2. Download all 3 real benchmarks (YorkUrbanDB, LaMAR2k, MegaDepth2k)
 .venv/bin/python scripts/download_datasets.py
 
-# 3. Person A: Classical VP & Horizon Ablations + 45-Feature Extraction
+# 3. Classical VP & Horizon Ablations + 45-Feature Extraction
 .venv/bin/python scripts/run_classical_benchmark.py --datasets york_urban lamar2k megadepth2k
 
-# 4. Person B: Pretrained GeoCalib Benchmark + Uncontended Latency Measurement
+# 4. Pretrained GeoCalib Benchmark + Uncontended Latency Measurement
 .venv/bin/python scripts/run_geocalib_benchmark.py --datasets york_urban lamar2k megadepth2k --max-images 1000
 .venv/bin/python scripts/benchmark_latency.py
 
-# 5. Person B: Calibrated Failure Prediction, Conformal Risk, Cross-Dataset Transfer & Pareto Gating
+# 5. Calibrated Failure Prediction, Conformal Risk, Cross-Dataset Transfer & Pareto Gating
 .venv/bin/python scripts/train_and_evaluate_gate.py --datasets lamar2k megadepth2k
 
-# 6. Generate Publication Figures, AR Qualitative Panel, 5-Page LaTeX PDF Report & 12-Min Slide Deck
+# 6. Generate Publication Figures, AR Qualitative Panel, Overleaf LaTeX Report & 12-Min Slide Deck
 .venv/bin/python scripts/generate_figures.py
 .venv/bin/python scripts/run_ar_demo.py
-.venv/bin/python report/build_report.py && tectonic report/main.tex
+.venv/bin/python report/build_report.py && (cd latex_report && tectonic main.tex)
 .venv/bin/python presentation/build_slides.py
 .venv/bin/python presentation/build_speaker_script.py
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Person A: Classical Vanishing-Point & Horizon Benchmark + Feature Extraction.
+Classical Vanishing-Point & Horizon Benchmark + Feature Extraction.
 
 Runs:
   1. Full 4-stage RANSAC ablation (V0 baseline -> V1 length_msac -> V2 manhattan_ortho -> V3 irls_full)
      across YorkUrbanDB, LaMAR2k, and MegaDepth2k.
   2. Uncalibrated focal-prior comparison (f = max(W, H), no known K) for fair single-image
      comparison with GeoCalib.
-  3. Extracts all 45 geometric, consensus, stability, and structural features for Person B's
+  3. Extracts all 45 geometric, consensus, stability, and structural features for the
      calibrated failure predictor.
 
 Outputs saved under `results/`:
@@ -235,7 +235,7 @@ def summarize_df(df: pd.DataFrame, dataset: str, variant: str) -> dict:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Run Person A classical VP/horizon ablations & feature extraction.")
+    parser = argparse.ArgumentParser(description="Run classical VP/horizon ablations & feature extraction.")
     parser.add_argument("--config", type=Path, default=ROOT / "configs" / "default.yaml")
     parser.add_argument(
         "--datasets",

@@ -1,4 +1,4 @@
-"""Person B: Selective prediction (Risk-Coverage / AURC / E-AURC) & Hybrid Gated Fallback analytics."""
+"""Selective prediction (Risk-Coverage / AURC / E-AURC) & Hybrid Gated Fallback analytics."""
 
 from __future__ import annotations
 

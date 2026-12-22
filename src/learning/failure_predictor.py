@@ -1,4 +1,4 @@
-"""Person B: Calibrated failure prediction models, baselines, feature ablations, and PyTorch MLP."""
+"""Calibrated failure prediction models, baselines, feature ablations, and PyTorch MLP."""
 
 from __future__ import annotations
 

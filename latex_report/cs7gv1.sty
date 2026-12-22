@@ -1,0 +1,102 @@
+% cs7gv1.sty — CS7GV1 Computer Vision Project Report Style (CVPR-compatible)
+% Matches the exact geometry, typography, caption, and section rules of the
+% CS7GV1 LaTeX Author Guidelines (School of Computer Science and Statistics, TCD).
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{cs7gv1}[2026/01/01 CS7GV1 Computer Vision Report Style]
+
+% Exact CVPR / CS7GV1 two-column US Letter layout
+\RequirePackage[
+  letterpaper,
+  textwidth=6.875in,
+  textheight=8.875in,
+  columnsep=0.3125in,
+  top=1.0in,
+  hcentering
+]{geometry}
+
+% 10pt Times Roman text and matching Times math (compatible with Overleaf pdfLaTeX & Tectonic)
+\RequirePackage{amsmath}
+\RequirePackage{newtxtext}
+\RequirePackage{newtxmath}
+\RequirePackage{bm}
+\RequirePackage{microtype}
+\RequirePackage{graphicx}
+\RequirePackage{booktabs}
+\RequirePackage{multirow}
+\RequirePackage{xcolor}
+\RequirePackage{xspace}
+\RequirePackage{enumitem}
+\RequirePackage{cite}
+
+% CVPR blue links and back-referenced citations
+\definecolor{cvprblue}{rgb}{0.21,0.49,0.74}
+\RequirePackage[pagebackref,breaklinks,colorlinks,allcolors=cvprblue]{hyperref}
+
+% Cleveref with standard CVPR abbreviations
+\RequirePackage[capitalize]{cleveref}
+\crefname{section}{Sec.}{Secs.}
+\Crefname{section}{Section}{Sections}
+\crefname{table}{Tab.}{Tabs.}
+\Crefname{table}{Table}{Tables}
+\crefname{figure}{Fig.}{Figs.}
+\Crefname{figure}{Figure}{Figures}
+\crefname{equation}{Eq.}{Eqs.}
+\Crefname{equation}{Equation}{Equations}
+
+% Caption style: 9pt Roman ("small" in 10pt article), period separator, no bold label
+\RequirePackage[font=small,labelfont=rm,labelsep=period]{caption}
+
+% Section headings: 12pt bold numbered "1. Title", 11pt bold numbered "1.1. Subtitle"
+\RequirePackage{titlesec}
+\titleformat{\section}{\fontsize{12}{14}\selectfont\bfseries}{\thesection.}{0.5em}{}
+\titleformat{\subsection}{\fontsize{11}{13}\selectfont\bfseries}{\thesubsection.}{0.5em}{}
+\titlespacing*{\section}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+\titlespacing*{\subsection}{0pt}{8pt plus 2pt minus 1pt}{3pt plus 1pt}
+
+% Float placement fractions (standard LaTeX tuning so two-column figures stay near their citations)
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\dbltopfraction}{0.88}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.08}
+\renewcommand{\floatpagefraction}{0.80}
+\renewcommand{\dblfloatpagefraction}{0.80}
+
+% Plain centered bottom page numbers (no headers)
+\pagestyle{plain}
+
+% Abstract formatting: 12pt bold centered title, 10pt fully justified italic single-spaced text
+\renewenvironment{abstract}{%
+  \par\noindent\makebox[\columnwidth][c]{\fontsize{12}{14}\selectfont\bfseries Abstract}\par
+  \nobreak\vspace*{6pt}%
+  \noindent\itshape
+}{%
+  \par\vspace*{12pt}%
+}
+
+% Standard CVPR Latin abbreviations with proper non-sentence-ending spacing
+\DeclareRobustCommand\onedot{\futurelet\@let@token\@onedot}
+\def\@onedot{\ifx\@let@token.\else.\null\fi\xspace}
+\def\eg{\emph{e.g}\onedot}
+\def\Eg{\emph{E.g}\onedot}
+\def\ie{\emph{i.e}\onedot}
+\def\Ie{\emph{I.e}\onedot}
+\def\cf{\emph{cf}\onedot}
+\def\etc{\emph{etc}\onedot}
+\def\vs{\emph{vs}\onedot}
+\def\etal{\emph{et al}\onedot}
+
+% Compact bullet spacing without altering body font or margins
+\setlist[itemize]{leftmargin=1.3em,itemsep=2pt,topsep=3pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=2pt,topsep=3pt,parsep=0pt}
+
+% Clean CVPR-style title & multi-author block
+\renewcommand{\maketitle}{%
+  \twocolumn[%
+    \begin{center}
+      {\fontsize{14}{17}\selectfont\bfseries \@title \par}
+      \vspace*{14pt}
+      {\fontsize{11}{13.5}\selectfont \@author \par}
+      \vspace*{18pt}
+    \end{center}
+  ]%
+}

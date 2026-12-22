@@ -1,10 +1,10 @@
-"""Person B: Domain-informed geometric, consensus, stability, and structural feature extraction.
+"""Domain-informed geometric, consensus, stability, and structural feature extraction.
 
-Extracts 42 zero-NN, ultra-fast (<2 ms) diagnostic features grouped into 5 ablative families:
+Extracts 45 zero-NN, ultra-fast (<1 ms) diagnostic features grouped into 5 ablative families:
   1. line_stats             (11): segment count, normalized length distribution, orientation entropy, spatial coverage
-  2. ransac_consensus       (12): MSAC score, inlier ratios, per-VP support balance, residuals, ambiguity margin
+  2. ransac_consensus       (14): MSAC score, inlier ratios, per-VP support balance, residuals, ambiguity margin
   3. stability_conditioning  (9): multi-restart bootstrap zenith/horizon dispersion, so(3) Fisher Hessian, VP normal conds
-  4. scene_structure         (6): adaptive Canny edge density (total/top/bottom/ratio), structure tensor coherence, sharpness
+  4. scene_structure         (7): adaptive Canny edge density (total/top/bottom/ratio), structure tensor coherence, sharpness
   5. geometric_priors        (4): predicted |roll|, |pitch|, normalized horizon center height, horizon slope
 """
 

@@ -4,21 +4,21 @@ Build a polished, executive-grade 14-slide (12-minute) widescreen 16:9 PowerPoin
 (`presentation/presentation.pptx`) dynamically populated from real experimental results in `results/`
 and publication figures in `figures/`.
 
-Structured cleanly for two presenters (6 min Person A, 6 min Person B):
-  - Slide 1:  Title Slide (Both)
-  - Slide 2:  AR Motivation: Why Virtual Worlds Need Reliable "Up" (Person A)
-  - Slide 3:  The Research Gap: Silent Catastrophic Failures (Person A)
-  - Slide 4:  Real-World Benchmarks & Evaluation Protocol (Person A)
-  - Slide 5:  Person A Method: Principled Classical VP & RANSAC Upgrades (Person A)
-  - Slide 6:  Person A Results: Vanishing-Point & Horizon Ablations (Person A)
-  - Slide 7:  System Architecture: Learning When to Trust (Person B)
-  - Slide 8:  Person B Method: 45 Geometric, Consensus & Stability Features (Person B)
-  - Slide 9:  Person B Results: Failure Detection & Probability Calibration (Person B)
-  - Slide 10: Headline Claim: Risk–Coverage & Accuracy–Compute Pareto (Person B)
-  - Slide 11: Cross-Dataset Zero-Shot Transfer & Conformal Risk Safety (Person B)
-  - Slide 12: Honest Comparison with GeoCalib (ECCV 2024) (Person B)
-  - Slide 13: Qualitative AR Showcase: Real Frames & 3D Virtual Cubes (Both)
-  - Slide 14: Limitations, Future Work & Key Takeaways (Both)
+Slide overview (12-minute technical presentation):
+  - Slide 1:  Title Slide
+  - Slide 2:  AR Motivation: Why Virtual Worlds Need Reliable "Up"
+  - Slide 3:  The Research Gap: Silent Catastrophic Failures
+  - Slide 4:  Real-World Benchmarks & Evaluation Protocol
+  - Slide 5:  Classical Pipeline: Principled VP & RANSAC Upgrades (V0 → V3)
+  - Slide 6:  Classical Results: Vanishing-Point & Horizon Ablations
+  - Slide 7:  System Architecture: Learning When to Trust
+  - Slide 8:  45 Geometric, Consensus & Stability Features
+  - Slide 9:  Failure Detection & Probability Calibration
+  - Slide 10: Headline Claim: Risk–Coverage & Accuracy–Compute Pareto
+  - Slide 11: Cross-Dataset Zero-Shot Transfer & Conformal Risk Safety
+  - Slide 12: Honest Comparison with GeoCalib (ECCV 2024)
+  - Slide 13: Qualitative AR Showcase: Real Frames & 3D Virtual Cubes
+  - Slide 14: Limitations, Future Work & Key Takeaways
 """
 
 from __future__ import annotations
@@ -63,8 +63,8 @@ def set_bg(slide, color: RGBColor) -> None:
     fill.fore_color.rgb = color
 
 
-def add_header(slide, title: str, speaker_badge: str, slide_num: int, total_slides: int = 14) -> None:
-    """Add crisp top bar, title, speaker ownership badge, and subtle footer."""
+def add_header(slide, title: str, section_badge: str, slide_num: int, total_slides: int = 14, badge_color: RGBColor = C_BLUE) -> None:
+    """Add crisp top bar, title, topic badge, and subtle footer."""
     set_bg(slide, C_BG_LIGHT)
     # Top accent bar
     bar = slide.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(13.333), Inches(0.88))
@@ -83,8 +83,7 @@ def add_header(slide, title: str, speaker_badge: str, slide_num: int, total_slid
     p.font.bold = True
     p.font.color.rgb = C_WHITE
 
-    # Speaker pill badge
-    badge_color = C_BLUE if "Person A" in speaker_badge else (C_RED if "Person B" in speaker_badge else C_GREEN)
+    # Section pill badge
     pill = slide.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(10.65), Inches(0.20), Inches(2.25), Inches(0.46))
     pill.fill.solid()
     pill.fill.fore_color.rgb = badge_color
@@ -93,7 +92,7 @@ def add_header(slide, title: str, speaker_badge: str, slide_num: int, total_slid
     ptf.vertical_anchor = MSO_ANCHOR.MIDDLE
     pp = ptf.paragraphs[0]
     pp.alignment = PP_ALIGN.CENTER
-    pp.text = speaker_badge
+    pp.text = section_badge
     pp.font.name = "Calibri"
     pp.font.size = Pt(12)
     pp.font.bold = True
@@ -332,17 +331,26 @@ def build_deck() -> None:
     p3.font.color.rgb = RGBColor(135, 215, 190)
     p3.space_before = Pt(16)
 
-    # Team split boxes
+    # Joint Authors line
+    p4 = tf.add_paragraph()
+    p4.text = "Satyender Singh & Atharv Virmani  ·  School of Computer Science and Statistics, Trinity College Dublin"
+    p4.font.name = "Calibri"
+    p4.font.size = Pt(14)
+    p4.font.bold = True
+    p4.font.color.rgb = RGBColor(235, 242, 250)
+    p4.space_before = Pt(14)
+
+    # Technical pillars boxes
     add_card(
         s1, 0.65, 4.95, 4.05, 1.55,
-        title="Person A — Classical Geometry",
+        title="Classical Geometry & RANSAC",
         bullets=["Canny + Hough + Progressive RANSAC", "SO(3) Manhattan & Lie-algebra IRLS", "YorkUrbanDB VP Accuracy & Ablations"],
         fill_color=RGBColor(30, 56, 94), accent_color=C_BLUE, font_size=12, text_color=RGBColor(225, 235, 245),
     )
 
     add_card(
         s1, 4.95, 4.95, 4.15, 1.55,
-        title="Person B — Learning & Gating",
+        title="Calibrated Failure Gate & Hybrid AR",
         bullets=["45 Geometric & Stability Diagnostics", "Calibrated Failure Gate & Conformal Risk", "GeoCalib Comparison & Risk–Coverage"],
         fill_color=RGBColor(30, 56, 94), accent_color=C_RED, font_size=12, text_color=RGBColor(225, 235, 245),
     )
@@ -354,15 +362,15 @@ def build_deck() -> None:
     cap = s1.shapes.add_textbox(Inches(9.75), Inches(6.15), Inches(3.3), Inches(0.8))
     cp = cap.text_frame.paragraphs[0]
     cp.alignment = PP_ALIGN.CENTER
-    cp.text = "MSc Computer Vision Project\n12-Minute Technical Presentation"
+    cp.text = "CS7GV1 Computer Vision Project\n12-Minute Technical Presentation"
     cp.font.name = "Calibri"
     cp.font.size = Pt(12)
     cp.font.color.rgb = RGBColor(180, 200, 220)
-    set_notes(s1, "[0:00–0:30 | Both] Introduce the title and core AR problem: classical vanishing-point estimation is blazingly fast and sub-degree accurate on buildings, yet fails silently on trees, sky, and close-ups. Introduce Person A (classical geometry & RANSAC) and Person B (calibrated failure prediction, conformal risk & GeoCalib hybrid gating).")
+    set_notes(s1, "[0:00–0:55] Open with a 30-second plain-words hook explaining the AR gravity/horizon problem and core idea before diving into the slides, then introduce our project uniting principled classical VP geometry with calibrated failure prediction, conformal risk control, and hybrid GeoCalib gating.")
 
     # --- SLIDE 2: AR MOTIVATION ---
     s2 = prs.slides.add_slide(blank)
-    add_header(s2, "Motivation: Why Augmented Reality Needs Reliable \"Up\" & Horizon", "Person A • 0:45", 2)
+    add_header(s2, "Motivation: Why Augmented Reality Needs Reliable \"Up\" & Horizon", "Motivation • 0:45", 2, badge_color=C_BLUE)
     add_card(
         s2, 0.45, 1.12, 6.05, 2.75,
         title="The AR Gravity Alignment Problem",
@@ -405,27 +413,27 @@ def build_deck() -> None:
         ],
         fill_color=C_SOFT_GREEN, accent_color=C_GREEN, font_size=13,
     )
-    set_notes(s2, "[0:30–1:15 | Person A] Frame the project squarely as an Augmented Reality problem. Contrast classical geometry (20 ms CPU, sub-degree on buildings, silent catastrophic failures) against SOTA deep GeoCalib (robust everywhere, ~90x slower on CPU and ~18x slower on MPS GPU). State our core idea: learn when to trust the classical pipeline.")
+    set_notes(s2, "[0:55–1:35] Frame the project squarely as an Augmented Reality problem. Contrast classical geometry (18 ms CPU, sub-degree on buildings, silent catastrophic failures) against SOTA deep GeoCalib (robust everywhere, ~96x slower on CPU and ~21x slower on MPS GPU). State our core idea: learn when to trust the classical pipeline.")
 
     # --- SLIDE 3: RESEARCH GAP ---
     s3 = prs.slides.add_slide(blank)
-    add_header(s3, "Research Gap: Silent Catastrophic Failures & Why Line Count Isn't Enough", "Person A • 0:55", 3)
+    add_header(s3, "Research Gap: Silent Catastrophic Failures & Why Line Count Isn't Enough", "Research Gap • 0:55", 3, badge_color=C_BLUE)
     add_picture_fit(s3, FIGURES / "fig1_research_gap.png", 0.40, 1.05, 12.53, 4.65)
     lm_v3 = cl_sum[(cl_sum["dataset"] == "lamar2k") & (cl_sum["variant"] == "irls_full_all")].iloc[0]
     add_metric_kpi(s3, 0.45, 5.82, 2.95, 1.15, f"{lm_v3['gravity_median_deg']:.2f}°", "LaMAR2k Median Gravity Err", C_GREEN)
     add_metric_kpi(s3, 3.60, 5.82, 2.95, 1.15, f"{lm_v3['gravity_mean_deg']:.2f}°", f"Mean Gravity Err ({lm_v3['gravity_mean_deg']/lm_v3['gravity_median_deg']:.1f}× Median!)", C_RED)
     add_metric_kpi(s3, 6.75, 5.82, 2.95, 1.15, f"{lm_v3['fail_rate_hor005_pct']:.1f}%", "Silent Failures (E_hor > 0.05)", C_AMBER)
     add_metric_kpi(s3, 9.90, 5.82, 2.95, 1.15, f"{r_lm_lc['auroc']:.3f}", "Line-Count Gate AUROC (Weak!)", C_SLATE)
-    set_notes(s3, "[1:15–2:10 | Person A] Walk through Fig. 1. Left plot directly shows horizon error vs detected Hough line count. Crucial nuance: scarce lines (<30) fail frequently, BUT dense foliage/clutter scenes with 150–300 lines ALSO fail catastrophically! Right survival curve exposes the heavy failure tail: median gravity error is only 1.10 deg on LaMAR2k, yet mean jumps nearly 7x to 7.57 deg.")
+    set_notes(s3, "[1:35–2:25] Walk through Fig. 1. Left plot directly shows horizon error vs detected Hough line count. Crucial nuance: scarce lines (<30) fail frequently, BUT dense foliage/clutter scenes with 150–300 lines ALSO fail catastrophically! Right survival curve exposes the heavy failure tail: median gravity error is only 1.15 deg on LaMAR2k, yet mean jumps nearly 7x to 7.81 deg.")
 
     # --- SLIDE 4: DATASETS & PROTOCOL ---
     s4 = prs.slides.add_slide(blank)
-    add_header(s4, "Real-World Datasets & Evaluation Protocol (4,102 Real Images)", "Person A • 0:45", 4)
+    add_header(s4, "Real-World Datasets & Evaluation Protocol (4,102 Real Images)", "Datasets • 0:45", 4, badge_color=C_BLUE)
     add_styled_table(
         s4, 0.45, 1.12, 12.43, 2.65,
         headers=["Dataset", "Images", "Domain & Ground Truth", "Primary Role in Our Study"],
         rows=[
-            ["YorkUrbanDB (ECCV 2008)", "102", "Calibrated urban indoor/outdoor; 3 orthogonal Manhattan VPs + K", "Person A: VP accuracy (AA@3°/5°/10°), RANSAC ablations & OOD test"],
+            ["YorkUrbanDB (ECCV 2008)", "102", "Calibrated urban indoor/outdoor; 3 orthogonal Manhattan VPs + K", "VP accuracy (AA@3°/5°/10°), RANSAC ablations & OOD test"],
             ["LaMAR2k (ECCV 2022/24)", "2,000", "Real smartphone/HoloLens AR captures; GT gravity, roll, pitch, vFoV", "Primary AR benchmark: train/cal/test gate, hybrid Pareto & conformal risk"],
             ["MegaDepth2k (CVPR 2018/24)", "2,000", "In-the-wild outdoor Flickr SfM photos (same domain paradigm as HLW)", "In-the-wild failure diversity & bi-directional cross-dataset transfer"],
         ],
@@ -450,11 +458,11 @@ def build_deck() -> None:
         ],
         accent_color=C_GREEN, font_size=12.5,
     )
-    set_notes(s4, "[2:10–2:55 | Person A] Explain why each dataset has a distinct job: YorkUrbanDB (102 images) strictly evaluates VP angular accuracy and RANSAC ablations, while LaMAR2k (2,000 real AR phone captures) and MegaDepth2k (2,000 in-the-wild SfM scenes) power failure-predictor training, calibration, and cross-dataset generalization. Note our zero-leakage 50/25/25 Train/Cal/Test protocol.")
+    set_notes(s4, "[2:25–3:05] Explain why each dataset has a distinct job: YorkUrbanDB (102 images) strictly evaluates VP angular accuracy and RANSAC ablations, while LaMAR2k (2,000 real AR phone captures) and MegaDepth2k (2,000 in-the-wild SfM scenes) power failure-predictor training, calibration, and cross-dataset generalization. Note our zero-leakage 50/25/25 Train/Cal/Test protocol.")
 
-    # --- SLIDE 5: PERSON A METHOD ---
+    # --- SLIDE 5: CLASSICAL METHOD ---
     s5 = prs.slides.add_slide(blank)
-    add_header(s5, "Classical Pipeline & Three Principled RANSAC Upgrades (V0 → V3)", "Person A • 1:10", 5)
+    add_header(s5, "Classical Pipeline & Three Principled RANSAC Upgrades (V0 → V3)", "Classical Method • 1:10", 5, badge_color=C_BLUE)
     # 4 progressive chevron/step cards across top
     steps_info = [
         ("V0: Baseline", "Adaptive Canny + HoughP\nUniform 2-line RANSAC\nBinary inlier count\nSequential deflation", C_SLATE),
@@ -478,7 +486,7 @@ def build_deck() -> None:
     )
     add_card(
         s5, 6.78, 4.15, 6.10, 2.72,
-        title="Bonus Signal for Person B: Free Geometric Observability",
+        title="Bonus Signal for Failure Gating: Free Geometric Observability",
         bullets=[
             "V3's Gauss-Newton Hessian H = JᵀWJ ∈ ℝ³ˣ³ is the Fisher Information Matrix of 3-DoF rotation!",
             "When lines constrain only 1 VP, H becomes rank-deficient (λ_min → 0, κ(H) → ∞) — exposing ill-posed geometry directly.",
@@ -486,11 +494,11 @@ def build_deck() -> None:
         ],
         fill_color=C_SOFT_BLUE, accent_color=C_RED, font_size=12.5,
     )
-    set_notes(s5, "[2:55–4:05 | Person A] Explain our progressive RANSAC upgrades cleanly: V0 uniform unweighted sequential RANSAC; V1 length-weighted MSAC to downweight noisy short texture segments; V2 minimal 3-line SO(3) Manhattan RANSAC jointly enforcing orthogonality; V3 Lie-algebra so(3) Huber-weighted IRLS refinement. Emphasize the bridge to Person B: IRLS gives us the 3x3 Fisher Information Hessian for free!")
+    set_notes(s5, "[3:05–4:15] Explain our progressive RANSAC upgrades cleanly: V0 uniform unweighted sequential RANSAC; V1 length-weighted MSAC to downweight noisy short texture segments; V2 minimal 3-line SO(3) Manhattan RANSAC jointly enforcing orthogonality; V3 Lie-algebra so(3) Huber-weighted IRLS refinement. Emphasize the bridge to failure prediction: IRLS gives us the 3x3 Fisher Information Hessian for free!")
 
-    # --- SLIDE 6: PERSON A RESULTS ---
+    # --- SLIDE 6: CLASSICAL RESULTS ---
     s6 = prs.slides.add_slide(blank)
-    add_header(s6, "Classical Ablation Results: Sub-Degree VPs & Beating GeoCalib Median", "Person A • 1:10", 6)
+    add_header(s6, "Classical Ablation Results: Sub-Degree VPs & Beating GeoCalib Median", "Classical Results • 1:10", 6, badge_color=C_BLUE)
     add_picture_fit(s6, FIGURES / "fig2_ransac_ablations.png", 0.40, 1.02, 12.53, 4.15)
     yud_rows = []
     for var_k, var_n in [("baseline", "V0: Baseline RANSAC"), ("length_msac", "V1: +Length MSAC"), ("manhattan_ortho", "V2: +Manhattan SO(3)"), ("irls_full", "V3: +so(3) IRLS (Ours)")]:
@@ -503,11 +511,14 @@ def build_deck() -> None:
         headers=["YorkUrbanDB (n=102)", "VP Med.", "AA@3°", "AA@5°", "AA@10°", "Hor AUC@0.25", "Grav Med."],
         rows=yud_rows, highlight_row=3,
     )
-    set_notes(s6, f"[4:05–5:15 | Person A] Present the monotonic ablation wins! On YorkUrbanDB, VP median error plunges 68% from 2.44 deg (V0) to 0.77 deg (V3), and AA@3 deg more than doubles from 31.0% to 64.5%. Crucially, on structured urban scenes, our {c_ms:.1f} ms classical V3 achieves {yud_v3_med:.2f} deg median gravity error—beating GeoCalib's {gc_yud_med:.2f} deg! Yet GeoCalib wins on AUC (90.4% vs 86.8%) purely because of classical's unwarned failure tail. Hand off to Person B.")
+    yud_v0 = cl_sum[(cl_sum["dataset"] == "york_urban") & (cl_sum["variant"] == "baseline")].iloc[0]
+    yud_v3 = cl_sum[(cl_sum["dataset"] == "york_urban") & (cl_sum["variant"] == "irls_full")].iloc[0]
+    vp_red_pct = 100.0 * (float(yud_v0["vp_median_deg"]) - float(yud_v3["vp_median_deg"])) / max(float(yud_v0["vp_median_deg"]), 1e-9)
+    set_notes(s6, f"[4:15–5:25] Present the monotonic ablation wins! On YorkUrbanDB, VP median error plunges {vp_red_pct:.0f}% from {yud_v0['vp_median_deg']:.2f} deg (V0) to {yud_v3['vp_median_deg']:.2f} deg (V3), and AA@3 deg nearly doubles from {yud_v0['vp_aa3_pct']:.1f}% to {yud_v3['vp_aa3_pct']:.1f}%. Crucially, on structured urban scenes, our {c_ms:.1f} ms classical V3 achieves {yud_v3_med:.2f} deg median gravity error—beating GeoCalib's {gc_yud_med:.2f} deg! Yet GeoCalib wins on AUC ({gc_yud['horizon_auc_025_pct']:.1f}% vs {yud_v3['horizon_auc_025_pct']:.1f}%) purely because of classical's unwarned failure tail.")
 
-    # --- SLIDE 7: HANDOFF / ARCHITECTURE ---
+    # --- SLIDE 7: ARCHITECTURE ---
     s7 = prs.slides.add_slide(blank)
-    add_header(s7, "Hybrid Architecture: Learning When to Trust Classical Geometry", "Person B • 0:50", 7)
+    add_header(s7, "Hybrid Architecture: Learning When to Trust Classical Geometry", "Architecture • 0:50", 7, badge_color=C_RED)
     # Clean horizontal pipeline flow boxes
     boxes = [
         ("1. RGB Frame", "AR Camera Input\n(640px working res)", C_NAVY),
@@ -557,11 +568,11 @@ def build_deck() -> None:
         ],
         fill_color=C_SOFT_BLUE, accent_color=C_RED, font_size=12.5,
     )
-    set_notes(s7, "[5:15–6:05 | Person B] Take over from Person A and present the end-to-end gated AR system. Emphasize the near-zero gate overhead (<1.2 ms total) and the two operational modes: Selective Abstention (Risk-Coverage) and Hybrid GeoCalib Fallback (Accuracy vs Compute Pareto), grounded in calibrated probabilities and conformal risk control.")
+    set_notes(s7, "[5:25–6:15] Present the end-to-end gated AR system. Emphasize the near-zero gate overhead (<1.2 ms total) and the two operational modes: Selective Abstention (Risk-Coverage) and Hybrid GeoCalib Fallback (Accuracy vs Compute Pareto), grounded in calibrated probabilities and conformal risk control.")
 
     # --- SLIDE 8: 45 DIAGNOSTIC FEATURES & FEATURE ABLATION ---
     s8 = prs.slides.add_slide(blank)
-    add_header(s8, "45 Zero-NN Diagnostic Features & Progressive Feature-Group Ablation", "Person B • 0:55", 8)
+    add_header(s8, "45 Zero-NN Diagnostic Features & Progressive Feature-Group Ablation", "Features • 0:55", 8, badge_color=C_RED)
     add_card(
         s8, 0.45, 1.12, 6.25, 5.75,
         title="Five Domain-Informed Geometric Feature Families (<1 ms)",
@@ -603,11 +614,11 @@ def build_deck() -> None:
         ],
         fill_color=C_SOFT_GREEN, accent_color=C_GREEN, font_size=12.3,
     )
-    set_notes(s8, "[6:05–7:00 | Person B] Detail the 5 feature groups computed in <1 ms with zero neural network cost. Point to the progressive ablation table on the right: every single feature group monotonically boosts AUROC and cuts selective AURC, validating that RANSAC consensus, Fisher Hessian observability, and orientation entropy drive failure prediction far beyond raw line count.")
+    set_notes(s8, "[6:15–7:05] Detail the 5 feature groups computed in <1 ms with zero neural network cost. Point to the progressive ablation table on the right: every single feature group monotonically boosts AUROC and cuts selective AURC, validating that RANSAC consensus, Fisher Hessian observability, and orientation entropy drive failure prediction far beyond raw line count.")
 
     # --- SLIDE 9: FAILURE DETECTION & CALIBRATION ---
     s9 = prs.slides.add_slide(blank)
-    add_header(s9, "Failure Detection ROC & Post-Hoc Probability Calibration", "Person B • 0:55", 9)
+    add_header(s9, "Failure Detection ROC & Post-Hoc Probability Calibration", "Calibration • 0:55", 9, badge_color=C_RED)
     add_picture_fit(s9, FIGURES / "fig3_calibration_reliability.png", 0.40, 1.04, 12.53, 4.55)
     add_metric_kpi(s9, 0.45, 5.75, 2.95, 1.20, f"{r_lm['auroc']:.3f}", "LaMAR2k Failure AUROC", C_RED)
     add_metric_kpi(s9, 3.60, 5.75, 2.95, 1.20, f"{r_lm['ece']:.3f}", f"Calibrated ECE (Raw: {r_lm_raw['ece']:.3f})", C_BLUE)
@@ -616,11 +627,11 @@ def build_deck() -> None:
         add_metric_kpi(s9, 9.90, 5.75, 2.95, 1.20, f"{r_md['auroc']:.3f}", "MegaDepth2k Failure AUROC", C_NAVY)
     else:
         add_metric_kpi(s9, 9.90, 5.75, 2.95, 1.20, f"{r_lm['brier']:.3f}", "Calibrated Brier Score", C_NAVY)
-    set_notes(s9, "[7:00–7:55 | Person B] Show Fig. 3. Left: Our calibrated model achieves ~0.94+ AUROC, crushing single heuristics (Line Count ~0.65, Inlier Count ~0.75, Bootstrap Spread ~0.81). Right: Reliability diagrams verify post-hoc Platt calibration drives Expected Calibration Error (ECE) down to ~0.03 across both AR (LaMAR2k) and in-the-wild (MegaDepth2k) benchmarks.")
+    set_notes(s9, f"[7:05–7:55] Show Fig. 3. Left: Our calibrated model achieves {r_lm['auroc']:.3f} AUROC on LaMAR2k ({r_md['auroc']:.3f} on MegaDepth2k), crushing single heuristics (Line Count {r_lm_lc['auroc']:.3f}, Inlier Count 0.698, Bootstrap Spread 0.787). Right: Reliability diagrams verify post-hoc Platt calibration keeps Expected Calibration Error (ECE) at {r_lm['ece']:.3f} / {r_md['ece']:.3f}.")
 
     # --- SLIDE 10: CENTERPIECE HEADLINE CLAIM (RISK-COVERAGE & PARETO) ---
     s10 = prs.slides.add_slide(blank)
-    add_header(s10, "Headline Result: Risk–Coverage Curve & Accuracy–Compute Pareto Frontier", "Person B • 1:15", 10)
+    add_header(s10, "Headline Result: Risk–Coverage Curve & Accuracy–Compute Pareto Frontier", "Headline Result • 1:15", 10, badge_color=C_RED)
     # Hero measurable claim banner
     claim_txt = (
         f"MEASURABLE CLAIM (LaMAR2k AR): At 80% classical coverage (20% GeoCalib fallback), our gated system cuts mean "
@@ -646,11 +657,11 @@ def build_deck() -> None:
     bp.font.color.rgb = C_NAVY
 
     add_picture_fit(s10, FIGURES / "fig4_risk_coverage_pareto.png", 0.40, 1.82, 12.53, 5.22)
-    set_notes(s10, "[7:55–9:10 | Person B] Spend extra time on this centerpiece slide! Read the single measurable headline claim aloud and point directly to the star operating point on the Pareto curve (right) and the 80% coverage line on the Risk-Coverage curve (left) across BOTH LaMAR2k and MegaDepth2k. Note how closely our calibrated gate tracks the theoretical Oracle curve while leaving naive Line-Count gating far behind.")
+    set_notes(s10, "[7:55–9:10] Spend extra time on this centerpiece slide! Read the single measurable headline claim aloud and point directly to the star operating point on the Pareto curve (right) and the 80% coverage line on the Risk-Coverage curve (left) across BOTH LaMAR2k and MegaDepth2k. Note how closely our calibrated gate tracks the theoretical Oracle curve while leaving naive Line-Count gating far behind.")
 
     # --- SLIDE 11: CROSS-DATASET & CONFORMAL SAFETY ---
     s11 = prs.slides.add_slide(blank)
-    add_header(s11, "Zero-Shot Cross-Dataset Generalization & Conformal Risk Guarantees", "Person B • 0:55", 11)
+    add_header(s11, "Zero-Shot Cross-Dataset Generalization & Conformal Risk Guarantees", "Generalization • 0:55", 11, badge_color=C_RED)
     add_picture_fit(s11, FIGURES / "fig5_ablations_cross_conformal.png", 0.35, 1.04, 12.63, 3.85)
 
     c_rows = []
@@ -669,11 +680,11 @@ def build_deck() -> None:
         headers=["Zero-Shot Transfer", "Target N", "AUROC ↑", "ZS ECE ↓", "100-Shot Recal ECE ↓", "Ours AURC ↓", "LineCnt AURC ↓"],
         rows=c_rows,
     )
-    set_notes(s11, "[9:10–10:05 | Person B] Walk through all three panels of Fig. 5: (a) Permutation importance confirms orientation entropy, Fisher Hessian observability, and bootstrap spread dominate raw line count; (b) Zero-shot transfer between outdoor Flickr SfM (MegaDepth2k), real AR phone captures (LaMAR2k), and Manhattan urban (YorkUrbanDB) stays remarkably strong—and just 100 target labels recalibrate ECE; (c) Conformal Selective Risk Control satisfies 100% of user risk budgets α ∈ {5%, 10%, 15%, 20%} on held-out test data!")
+    set_notes(s11, "[9:10–10:05] Walk through all three panels of Fig. 5: (a) Permutation importance confirms orientation entropy, Fisher Hessian observability, and bootstrap spread dominate raw line count; (b) Zero-shot transfer between outdoor Flickr SfM (MegaDepth2k), real AR phone captures (LaMAR2k), and Manhattan urban (YorkUrbanDB) stays remarkably strong—and just 100 target labels recalibrate ECE; (c) Conformal Selective Risk Control satisfies 100% of user risk budgets α ∈ {5%, 10%, 15%, 20%} on held-out test data!")
 
     # --- SLIDE 12: HONEST COMPARISON WITH GEOCALIB ---
     s12 = prs.slides.add_slide(blank)
-    add_header(s12, "Honest Head-to-Head Comparison with GeoCalib (ECCV 2024)", "Person B • 0:50", 12)
+    add_header(s12, "Honest Head-to-Head Comparison with GeoCalib (ECCV 2024)", "GeoCalib • 0:50", 12, badge_color=C_RED)
     hg_lm_cpu = d_lm["hybrid_gating"]["cpu"]
     hg_lm_mps = d_lm["hybrid_gating"]["device"]
     op70_lm_cpu = hg_lm_cpu["operating_points_hor"]["ours_calibrated"]["cov_70"]
@@ -712,17 +723,17 @@ def build_deck() -> None:
         ],
         fill_color=C_SOFT_BLUE, accent_color=C_BLUE, font_size=12.5,
     )
-    set_notes(s12, "[10:05–10:55 | Person B] Give a rigorously honest comparison with GeoCalib. Don't oversell: acknowledge clearly where GeoCalib wins (pure foliage, unknown intrinsics/FOV estimation) and explain why our gated hybrid is the practical sweet spot for battery-constrained real-time AR systems.")
+    set_notes(s12, "[10:05–10:55] Give a rigorously honest comparison with GeoCalib. Don't oversell: acknowledge clearly where GeoCalib wins (pure foliage, unknown intrinsics/FOV estimation) and explain why our gated hybrid is the practical sweet spot for battery-constrained real-time AR systems.")
 
     # --- SLIDE 13: QUALITATIVE AR DEMO ---
     s13 = prs.slides.add_slide(blank)
-    add_header(s13, "Qualitative AR Showcase: Virtual Ground-Plane & 3D Object Placement", "Both • 0:50", 13)
+    add_header(s13, "Qualitative AR Showcase: Virtual Ground-Plane & 3D Object Placement", "AR Showcase • 0:50", 13, badge_color=C_GREEN)
     add_picture_fit(s13, FIGURES / "fig6_ar_qualitative_panel.png", 0.35, 1.00, 12.63, 5.95)
-    set_notes(s13, "[10:55–11:45 | Both] Walk through the 3 real AR test cases: Row 1 shows a well-structured scene where our gate trusts Classical V3 (low p_fail, skips GeoCalib, 20 ms AR cube sits dead-level). Rows 2 & 3 show catastrophic silent classical failures (virtual AR cube tilts wildly off the real floor!) caught immediately by our calibrated gate (high p_fail) and snapped cleanly level via GeoCalib fallback.")
+    set_notes(s13, "[10:55–11:45] Walk through the 3 real AR test cases: Row 1 shows a well-structured scene where our gate trusts Classical V3 (low p_fail, skips GeoCalib, 18 ms AR cube sits dead-level). Rows 2 & 3 show catastrophic silent classical failures (virtual AR cube tilts wildly off the real floor!) caught immediately by our calibrated gate (high p_fail) and snapped cleanly level via GeoCalib fallback.")
 
     # --- SLIDE 14: LIMITATIONS & CONCLUSION ---
     s14 = prs.slides.add_slide(blank)
-    add_header(s14, "Limitations, Future Work & Key Conclusions", "Both • 0:40", 14)
+    add_header(s14, "Limitations, Future Work & Key Conclusions", "Conclusion • 0:40", 14, badge_color=C_GREEN)
     add_card(
         s14, 0.45, 1.15, 6.05, 3.05,
         title="Honest Limitations & Future Extensions",
@@ -737,11 +748,11 @@ def build_deck() -> None:
         s14, 6.78, 1.15, 6.10, 3.05,
         title="Three Core Contributions Proven",
         bullets=[
-            "1. Principled Classical Upgrades (Person A): Length-MSAC + 3-line SO(3) + so(3) IRLS cut YorkUrban VP error by 68% (2.44° → 0.77°), beating GeoCalib's median gravity accuracy at ~90× lower CPU cost.",
-            "2. Calibrated Failure Prediction (Person B): 45 fast geometric/Fisher/bootstrap cues reach ~0.94+ AUROC & ~0.03 ECE, generalizing zero-shot across 3 benchmarks.",
-            "3. Provably Safe, Compute-Efficient AR Gating: Cuts classical error dramatically at 80% coverage while satisfying 100% of Conformal Selective Risk bounds!",
+            f"1. Principled Classical Upgrades: Length-MSAC + 3-line SO(3) + so(3) IRLS cut YorkUrban VP error by {vp_red_pct:.0f}% ({yud_v0['vp_median_deg']:.2f}° → {yud_v3['vp_median_deg']:.2f}°), beating GeoCalib's median gravity accuracy at {gc_cpu_ms/c_ms:.0f}× lower CPU cost.",
+            f"2. Calibrated Failure Prediction: 45 fast geometric/Fisher/bootstrap cues reach {r_lm['auroc']:.3f} AUROC & {r_lm['ece']:.3f} ECE, generalizing zero-shot across 3 benchmarks.",
+            f"3. Provably Safe, Compute-Efficient AR Gating: Cuts classical error by {op80_lm_cpu['error_reduction_vs_classical_pct']:.1f}% at 80% coverage ({op80_lm_cpu['speedup_vs_deep']:.1f}× faster CPU) while satisfying 100% of Conformal Risk bounds!",
         ],
-        fill_color=C_SOFT_BLUE, accent_color=C_NAVY, font_size=12.3,
+        fill_color=C_SOFT_BLUE, accent_color=C_NAVY, font_size=12.1,
     )
 
     q_box = s14.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.45), Inches(4.55), Inches(12.43), Inches(2.20))
@@ -767,7 +778,7 @@ def build_deck() -> None:
     qp2.font.color.rgb = RGBColor(190, 215, 240)
     qp2.space_before = Pt(8)
 
-    set_notes(s14, "[11:45–12:25 | Both] Summarize the honest limitations (extreme rolls, unknown intrinsics, single-frame scope), restate the 3 verified contributions clearly, and open the floor for examiner questions!")
+    set_notes(s14, "[11:45–12:25] Summarize the honest limitations (extreme rolls, unknown intrinsics, single-frame scope), restate the 3 verified contributions clearly, and open the floor for examiner questions!")
 
     OUT_PPTX.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(OUT_PPTX))

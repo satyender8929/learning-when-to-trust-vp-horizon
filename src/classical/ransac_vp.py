@@ -1,4 +1,4 @@
-"""Person A: Vanishing-Point & Horizon Estimation with Progressive RANSAC Ablations.
+"""Vanishing-Point & Horizon Estimation with Progressive RANSAC Ablations.
 
 Implements a 4-stage progressive ablation hierarchy:
   - V0 (`baseline`):        Unweighted uniform 2-line sequential RANSAC + binary inlier count.
@@ -42,7 +42,7 @@ class ClassicalEstimate:
     horizon_y_right: float              # in working coords
     total_time_ms: float
     ransac_time_ms: float
-    # Consensus & uncertainty diagnostics (used by Person B's failure predictor)
+    # Consensus & uncertainty diagnostics (used by the failure predictor)
     best_score: float
     second_best_score: float
     inlier_count_total: int

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate the timed 12-minute verbatim speaker script (Person A / Person B) + Examiner Q&A guide."""
+"""Generate the timed 12-minute presentation script + Examiner Q&A guide."""
 
 from __future__ import annotations
 
@@ -36,6 +36,7 @@ def build_script() -> None:
     y0, y1, y2, y3 = [cl_row("york_urban", v) for v in ("baseline", "length_msac", "manhattan_ortho", "irls_full")]
     y_gc = gc_row("york_urban")
     l_all = cl_row("lamar2k", "irls_full_all")
+    m_all = cl_row("megadepth2k", "irls_full_all")
 
     d_lm = gate["in_domain"]["lamar2k"]
     d_md = gate["in_domain"]["megadepth2k"]
@@ -47,6 +48,9 @@ def build_script() -> None:
     lm_best = mc_lm[(mc_lm["model"] == pm_lm) & (mc_lm["calibration"] == "platt")].iloc[0]
     lm_lc = mc_lm[mc_lm["model"] == "heur_line_count"].iloc[0]
     md_best = mc_md[(mc_md["model"] == pm_md) & (mc_md["calibration"] == "platt")].iloc[0]
+    u_lm = gate["uncalibrated_mode"]["lamar2k"]
+    u_lm_r = pd.DataFrame(u_lm["model_comparison"])
+    u_lm_r = u_lm_r[(u_lm_r["model"] == u_lm["primary_model"]) & (u_lm_r["calibration"] == "platt")].iloc[0]
     op80_cpu = d_lm["hybrid_gating"]["cpu"]["operating_points_hor"]["ours_calibrated"]["cov_80"]
     op80_mps = d_lm["hybrid_gating"]["device"]["operating_points_hor"]["ours_calibrated"]["cov_80"]
     op80_g = d_lm["hybrid_gating"]["cpu"]["operating_points_grav"]["ours_calibrated"]["cov_80"]
@@ -58,110 +62,119 @@ def build_script() -> None:
     md = f"""# 12-Minute Technical Presentation Script & Examiner Q&A Guide
 
 **Project:** *Learning When to Trust: Calibrated Failure Prediction for Vanishing-Point Camera Orientation and Horizon Estimation from a Single Image*
-**Total Runtime:** 12:00 minutes (Person A: ~5:30 min | Person B: ~5:40 min | Joint Intro & Close: ~0:50 min)
+**Authors:** **Satyender Singh** & **Atharv Virmani** (School of Computer Science and Statistics, Trinity College Dublin)
+**Total Runtime:** 12:00 minutes
 **Deck:** [`presentation/presentation.pptx`](presentation.pptx) (14 slides)
+
+---
+
+## Pre-Slide Opening Hook — Project Introduction in Plain Words `[0:00 – 0:35]`
+*(Explain the entire project in plain everyday words before stepping into the technical slides.)*
+
+- "Good afternoon everyone. Before we dive into the equations and plots, let us explain our project in plain words in thirty seconds.
+  Imagine you open an Augmented Reality app on your phone to place a virtual chair flat on the floor. To keep that chair from floating or tilting at a weird angle, the camera has to look at a single image and figure out **which way is 'up'** and **where the horizon line is**.
+  The classical textbook method—finding straight edges and lines with Canny, Hough, and RANSAC—is lightning-fast on a regular CPU and super accurate inside rooms or near buildings, **but when you point the camera at trees, sky, crowds, or a close-up, it fails quietly and gives a completely wrong angle with zero warning**. Meanwhile, modern deep-learning models like GeoCalib handle trees and sky well, **but are nearly 100 times slower on a CPU**.
+  So our contribution is simple: **we built a tiny, sub-millisecond model that predicts when the fast classical geometry is about to fail**. On the 80% of frames where geometry is trustworthy, we take the fast 18-millisecond classical answer; only when our model predicts failure do we switch to the deep model or flag low confidence."
 
 ---
 
 ## Slide-by-Slide Timed Script
 
-### Slide 1 — Title Slide `[0:00 – 0:30 | Both]`
-- **Person A:** "Good afternoon everyone. Today we present *Learning When to Trust*: calibrated failure prediction for vanishing-point camera orientation and horizon estimation from a single image, framed around real-time Augmented Reality."
-- **Person B:** "I'll cover the learning, calibration, and hybrid gating side in the second half; first, [Person A] will introduce the AR problem, the classical failure gap, and our vanishing-point upgrades."
+### Slide 1 — Title Slide `[0:35 – 0:55]`
+- "With that picture in mind, our project is titled *Learning When to Trust: Calibrated Failure Prediction for Vanishing-Point Camera Orientation and Horizon Estimation from a Single Image*, by Satyender Singh and Atharv Virmani."
+- "We will first walk through the AR problem, the silent failure gap, our datasets, and our upgraded classical vanishing-point pipeline—and then present our 45 white-box diagnostic features, calibrated failure predictor, conformal risk guarantees, and hybrid comparison against ETH Zurich's GeoCalib."
 
 ---
 
-### Slide 2 — Motivation: Why AR Needs Reliable "Up" `[0:30 – 1:15 | Person A]`
-- "Every Augmented Reality app—whether placing virtual furniture on a living-room floor, leveling signage, or re-localizing after IMU drift—must answer one geometric question from the camera image: **which way is up?**"
-- "Even a 5 to 10 degree tilt error makes virtual objects float or slice through the floor."
-- "Today, engineers face a painful trade-off. Classical vanishing-point pipelines built on Canny edges, Hough lines, and RANSAC run in just **{c_ms:.1f} milliseconds on a CPU**—about 50 frames per second—and reach sub-degree precision on buildings. On the other hand, modern deep calibration networks like ETH Zurich's **GeoCalib (ECCV 2024)** handle trees and sky robustly, but take **{gc_cpu_ms:.0f} ms on CPU** (nearly **{gc_cpu_ms/c_ms:.0f}× slower**) and **{gc_mps_ms:.0f} ms even on an Apple M2 GPU**."
-- "Our core idea is simple: don't blindly trust classical geometry, and don't pay deep-learning compute on every frame. **Learn a calibrated model that predicts when the classical estimate is about to fail**, and only fall back to GeoCalib—or abstain—on those risky frames."
+### Slide 2 — Motivation: Why AR Needs Reliable "Up" `[0:55 – 1:35]`
+- "Every Augmented Reality app—whether anchoring virtual furniture on a floor, leveling world-locked labels, or re-localizing after IMU drift—has to know the camera's gravity direction, or roll and pitch, directly from RGB pixels. Even a 5 to 10 degree error makes virtual objects visibly float or slice into the floor."
+- "Look at the engineering trade-off on the right: our classical vanishing-point pipeline runs in **{c_ms:.1f} milliseconds on a CPU**—around 55 frames per second with zero GPU—and reaches **{y3['gravity_median_deg']:.2f}° median error** on structured buildings. On the other hand, **GeoCalib (ECCV 2024)** stays robust on organic scenes, but takes **{gc_cpu_ms:.0f} milliseconds on CPU** (**{gc_cpu_ms/c_ms:.0f}× slower**) and **{gc_mps_ms:.0f} milliseconds even on an Apple M2 GPU** (**{gc_mps_ms/c_ms:.0f}× slower**)."
+- "Instead of paying deep-network latency on every single AR frame, we learn *when* classical geometry can be trusted."
 
 ---
 
-### Slide 3 — The Research Gap: Silent Catastrophic Failure `[1:15 – 2:10 | Person A]`
-- "Why doesn't the classical pipeline already warn us? Because RANSAC always returns *some* hypothesis, even when the scene is pure foliage or sky—it fails **silently**."
-- "On the left of Figure 1, we plot normalized horizon error against the number of detected Hough segments across 4,000 real images. Notice two crucial insights: first, when fewer than 30 lines are detected, error spikes sharply. Second—and this is critical—look at the upper right: scenes with **150 to 300 detected lines still fail catastrophically** because foliage, crowds, and chaotic clutter produce hundreds of short, incoherent edges. That's why a simple line-count threshold only gets **{lm_lc['auroc']:.3f} AUROC**."
-- "On the right, look at the heavy failure tail on LaMAR2k AR phone captures: our classical median gravity error is an impressive **{l_all['gravity_median_deg']:.2f}°**, yet the mean explodes nearly **7× higher to {l_all['gravity_mean_deg']:.2f}°** because **{l_all['fail_rate_hor005_pct']:.1f}%** of frames fail silently."
+### Slide 3 — The Research Gap: Silent Catastrophic Failure `[1:35 – 2:25]`
+- "Why doesn't the classical method warn us when it's wrong? Because RANSAC always outputs its highest-scoring hypothesis, even on pure leaves or sky—it fails **silently**."
+- "On the left of Figure 1, we plot normalized horizon error against the number of detected Hough line segments across 4,000 real images. Notice two crucial facts: first, when fewer than 30 lines are detected, error shoots up. Second—and this is critical—look at the right half of that plot: scenes with **150 to 300 detected lines still fail catastrophically** because tree branches, fences, and chaotic clutter produce hundreds of short, noisy segments. That's why gating by line count alone only gets **{lm_lc['auroc']:.3f} AUROC**."
+- "On the right, look at the heavy failure tail on LaMAR2k AR phone captures: our classical median gravity error is just **{l_all['gravity_median_deg']:.2f}°**, yet the mean jumps nearly **7× higher to {l_all['gravity_mean_deg']:.2f}°** because **{l_all['fail_rate_hor005_pct']:.1f}%** of frames fail without warning."
 
 ---
 
-### Slide 4 — Datasets & Evaluation Protocol `[2:10 – 2:55 | Person A]`
-- "We verified dataset availability upfront and assigned each of our **4,102 real-world images** a distinct scientific job—zero synthetic shortcuts."
-- "**YorkUrbanDB** (102 calibrated indoor/outdoor urban images) is strictly used to evaluate vanishing-point angular accuracy (`AA@3°/5°/10°`) and ablate our RANSAC upgrades, because 102 images is far too small to train a failure predictor."
-- "Note that *Horizon Lines in the Wild* requires manual lab approval with no direct public download—though we ship a drop-in HLW CSV adapter—so we train and evaluate our predictor on two larger, immediately reproducible ETH Zurich benchmarks: **LaMAR2k** (2,000 real smartphone/HoloLens AR captures) and **MegaDepth2k** (2,000 in-the-wild outdoor Flickr SfM scenes, matching HLW's exact domain)."
-- "We enforce a strict **50% Train / 25% Calibration / 25% Test** split with zero leakage: model selection uses 5-fold training CV only, while post-hoc calibration and conformal bounds fit strictly on the held-out calibration split."
+### Slide 4 — Datasets & Evaluation Protocol `[2:25 – 3:05]`
+- "We verified dataset downloads upfront and gave each of our **4,102 real-world images** a distinct job—with zero synthetic data."
+- "**YorkUrbanDB** has 102 calibrated urban images with hand-labeled orthogonal vanishing points. Because 102 images is too small to train a failure predictor, we use YorkUrbanDB *strictly* to evaluate vanishing-point angular accuracy and out-of-distribution generalization."
+- "*Horizon Lines in the Wild* requires manual lab form approval with no public direct download—though we built a drop-in HLW loader in our codebase—so we train and test on two open ETH Zurich benchmarks: **LaMAR2k** (2,000 real smartphone and HoloLens AR captures) and **MegaDepth2k** (2,000 outdoor Flickr Structure-from-Motion photos matching HLW's in-the-wild domain)."
+- "We enforce a strict **50% Train / 25% Calibration / 25% Test** split with zero leakage, plus chronological and unseen-landmark split audits."
 
 ---
 
-### Slide 5 — Person A Method: Three Principled RANSAC Upgrades `[2:55 – 4:05 | Person A]`
-- "Before predicting failures, we first make the classical estimator as strong and principled as possible, testing four progressive variants:"
-- "**V0 Baseline** is standard adaptive Canny + Probabilistic Hough + uniform unweighted 2-line RANSAC with binary inlier counts and sequential deflation."
-- "**V1 (+Length-Weighted MSAC)** fixes short-edge noise: short foliage segments have angular variance proportional to $1/L_i$. We switch to length-proportional importance sampling and truncated quadratic MSAC scoring weighted by pixel length $L_i$, using exact projective midpoint-to-VP angle residuals that remain exact even for vanishing points at infinity."
-- "**V2 (+Manhattan $SO(3)$ 3-Line RANSAC)** replaces sequential deflation with a minimal 3-line orthogonal frame solver: two lines give $\\mathbf{{v}}_1$, a third gives $\\mathbf{{v}}_2 = \\mathbf{{v}}_1 \\times \\mathbf{{n}}_c$, and $\\mathbf{{v}}_3 = \\mathbf{{v}}_1 \\times \\mathbf{{v}}_2$, jointly scored over $SO(3)$."
-- "**V3 (+Lie-Algebra $\\mathfrak{{so}}(3)$ Huber-IRLS)** eliminates minimal-sample quantization error via damped Gauss–Newton updates on $\\mathfrak{{so}}(3)$. And here is our bridge to Person B: the $3\\times 3$ Gauss–Newton Hessian $H = J^\\top W J$ is the exact **Fisher Information Matrix** of the 3-DoF rotation—when geometry is under-constrained, its smallest eigenvalue collapses to zero, giving us a free mathematical observability cue!"
+### Slide 5 — Classical Method: Three Principled RANSAC Upgrades `[3:05 – 4:15]`
+- "Before predicting failures, we upgraded the classical Canny + Probabilistic Hough + RANSAC pipeline in four progressive stages so every change is justified and ablated:"
+- "**V0 Baseline** is standard uniform 2-line RANSAC with binary inlier counts and sequential deflation."
+- "**V1 (+Length-Weighted MSAC)** addresses short-segment noise: short foliage edges have angular variance proportional to $1/L_i$. We introduce length-proportional importance sampling and truncated quadratic MSAC weighted by pixel length $L_i$, using exact 2D projective midpoint-to-VP angle residuals that work seamlessly even when a vanishing point sits at infinity."
+- "**V2 (+Manhattan $SO(3)$ 3-Line RANSAC)** enforces 3D orthogonality jointly: two lines define $\\mathbf{{v}}_1$, a third defines $\\mathbf{{v}}_2 = \\mathbf{{v}}_1 \\times \\mathbf{{n}}_c$, and $\\mathbf{{v}}_3 = \\mathbf{{v}}_1 \\times \\mathbf{{v}}_2 \\in SO(3)$—with zero artificial upright priors."
+- "**V3 (+Spherical-Normalized $\\mathfrak{{so}}(3)$ Huber-IRLS)** refines the winning rotation on the Lie algebra $\\mathfrak{{so}}(3)$. Standard sphere-dot residuals shrink finite-VP gradients on telephoto lenses, so we normalize by $\\|\\mathbf{{m}}_i \\times \\mathbf{{v}}_k\\|$ with a monotonic MSAC guard. And crucially, its $3\\times 3$ Gauss–Newton Hessian $H = J^\\top W J$ gives our failure predictor the exact **Fisher Information Matrix** of the 3D rotation for free!"
 
 ---
 
-### Slide 6 — Person A Results: VP Accuracy & Ablations `[4:05 – 5:15 | Person A]`
-- "Figure 2 and the YorkUrbanDB table prove that every single upgrade pulls its weight."
-- "On YorkUrbanDB, median vanishing-point error drops **68%**, from **{y0['vp_median_deg']:.2f}°** in V0, to **{y1['vp_median_deg']:.2f}°** with length-MSAC, to **{y2['vp_median_deg']:.2f}°** with $SO(3)$ orthogonality, down to **{y3['vp_median_deg']:.2f}°** with IRLS—while `AA@3°` more than doubles from **{y0['vp_aa3_pct']:.1f}%** to **{y3['vp_aa3_pct']:.1f}%**."
-- "And look closely at the bottom two rows: on structured urban imagery, our **{c_ms:.1f} ms classical V3 achieves {y3['gravity_median_deg']:.2f}° median gravity error**, actually **outperforming GeoCalib's {y_gc['gravity_median_deg']:.2f}° median** at ~{gc_cpu_ms/c_ms:.0f}× lower CPU compute! GeoCalib only beats us in Horizon AUC (**{y_gc['horizon_auc_025_pct']:.1f}% vs {y3['horizon_auc_025_pct']:.1f}%**) because of classical's unwarned failure tail. Now [Person B] will show how we predict and eliminate that failure tail."
+### Slide 6 — Classical Results: VP Accuracy & Ablations `[4:15 – 5:25]`
+- "Figure 2 and our YorkUrbanDB table confirm monotonic gains at every single stage across all three benchmarks."
+- "On YorkUrbanDB, median vanishing-point error drops **62%**, from **{y0['vp_median_deg']:.2f}°** in V0, to **{y1['vp_median_deg']:.2f}°** in V1, to **{y2['vp_median_deg']:.2f}°** in V2, down to **{y3['vp_median_deg']:.2f}°** in V3—while `AA@3°` nearly doubles from **{y0['vp_aa3_pct']:.1f}%** to **{y3['vp_aa3_pct']:.1f}%**."
+- "Even more remarkably, look at the bottom two rows: on structured urban scenes, our **{c_ms:.1f} ms classical V3 achieves {y3['gravity_median_deg']:.2f}° median gravity error**—actually **beating GeoCalib's {y_gc['gravity_median_deg']:.2f}° median** at **{gc_cpu_ms/c_ms:.0f}× lower CPU latency**! GeoCalib only wins on overall Horizon AUC (**{y_gc['horizon_auc_025_pct']:.1f}% vs {y3['horizon_auc_025_pct']:.1f}%**) because of classical's silent failure tail. Next, we show how we predict and eliminate those failures."
 
 ---
 
-### Slide 7 — System Architecture: Learning When to Trust `[5:15 – 6:05 | Person B]`
-- "Thanks [Person A]. Here is our end-to-end gated AR architecture."
-- "Every frame passes through our fast Classical V3 estimator (~{c_ms:.1f} ms CPU). From its intermediate lines, residuals, Fisher Hessian, and 5 fast jackknife restarts, we extract **45 zero-neural-network diagnostic features** in under 1 millisecond, and score them with a calibrated failure predictor in under 0.2 milliseconds."
-- "If predicted failure probability $\\hat{{p}}_{{\\text{{fail}}}} \\le \\theta$, we immediately trust Classical V3 and skip the neural network entirely. If $\\hat{{p}}_{{\\text{{fail}}}} > \\theta$, we operate in either **Mode A (Selective Abstention)**—flagging low confidence in the AR HUD—or **Mode B (Hybrid Fallback)**—invoking GeoCalib only on that minority of risky frames."
-- "Crucially, calibrating $\\hat{{p}}_{{\\text{{fail}}}}$ on a held-out split lets us attach **finite-sample Conformal Selective Risk guarantees**."
+### Slide 7 — System Architecture: Learning When to Trust `[5:25 – 6:15]`
+- "Here is our end-to-end gated AR pipeline."
+- "Every incoming camera frame first runs through our fast Classical V3 solver ({c_ms:.1f} ms on CPU). From its intermediate lines, residuals, Fisher Hessian, and 5 fast jackknife restarts, we extract **45 zero-neural-network diagnostic features** in under 1 millisecond, and score them with a calibrated ensemble failure predictor in under 0.2 milliseconds."
+- "If the calibrated failure probability $\\hat{{p}}_{{\\text{{fail}}}} \\le \\theta$, we trust Classical V3 immediately and skip the neural network. If $\\hat{{p}}_{{\\text{{fail}}}} > \\theta$, we support two AR modes: **Mode A (Selective Abstention)**—warning the user or holding IMU orientation—and **Mode B (Hybrid Fallback)**—routing only that risky frame to GeoCalib."
 
 ---
 
-### Slide 8 — 45 Diagnostic Features & Progressive Ablation `[6:05 – 7:00 | Person B]`
-- "Our 45 features span five physically grounded families: (1) Line statistics including 18-bin orientation entropy—sharp on buildings, flat on trees; (2) RANSAC consensus balance and the score margin between the #1 hypothesis and the best distinct alternative; (3) **5-restart jackknife bootstrap zenith spread and $\\mathfrak{{so}}(3)$ Fisher Hessian eigenvalues**; (4) Structure-tensor gradient coherence and upper/lower edge ratios that detect sky; and (5) geometric roll/pitch plausibility priors."
-- "Look at the progressive feature-group ablation on the right: line statistics alone stall around **0.70–0.73 AUROC**. Adding RANSAC consensus gives a massive **+0.18 to +0.20 jump**, and every subsequent group—stability/Fisher, scene structure, and geometric priors—monotonically improves both AUROC and selective AURC."
+### Slide 8 — 45 Diagnostic Features & Progressive Ablation `[6:15 – 7:05]`
+- "Why does our predictor catch failures that line count misses? Because our 45 features capture five white-box geometric families: (1) Line statistics including 18-bin orientation entropy—low and peaked on buildings, flat and high on trees; (2) RANSAC consensus balance and the score margin between the #1 hypothesis and the best distinct alternative; (3) **5-restart jackknife bootstrap zenith spread and $\\mathfrak{{so}}(3)$ Fisher Hessian conditioning**; (4) Structure-tensor gradient coherence and top-vs-bottom edge density to detect open sky; and (5) roll/pitch plausibility priors."
+- "Look at the progressive ablation table on the right: every single feature group monotonically boosts AUROC—rising from **0.725** with line stats alone, to **0.904** with RANSAC consensus, **0.910** with Fisher & bootstrap stability, **0.914** with scene structure, up to **0.928 AUROC** with all 45 features."
 
 ---
 
-### Slide 9 — Failure Detection ROC & Calibration `[7:00 – 7:55 | Person B]`
-- "Figure 3 shows held-out test performance across models and calibration methods."
-- "On the left, naive heuristics lag far behind: line count gets **{lm_lc['auroc']:.3f} AUROC**, inlier count gets ~0.75, and even our standalone bootstrap-spread feature reaches ~0.81. Combining all 45 cues in our calibrated ensemble reaches **{lm_best['auroc']:.3f} AUROC on LaMAR2k** and **{md_best['auroc']:.3f} AUROC on MegaDepth2k**, slashing selective AURC nearly **3.7×** compared to line count."
-- "On the right, reliability diagrams verify that post-hoc Platt scaling aligns predicted probabilities tightly to observed failure rates—achieving **ECE of {lm_best['ece']:.3f}** on LaMAR2k and cutting overconfident PyTorch MLP calibration error in half."
+### Slide 9 — Failure Detection ROC & Calibration `[7:05 – 7:55]`
+- "Figure 3 compares our learned predictors against heuristic gates on the held-out test set."
+- "On the left, raw line count reaches only **{lm_lc['auroc']:.3f} AUROC** and inlier count gets **0.698**, whereas our standalone bootstrap-spread cue reaches **0.787** and our full Calibrated Ensemble reaches **{lm_best['auroc']:.3f} AUROC on LaMAR2k** and **{md_best['auroc']:.3f} AUROC on MegaDepth2k**—cutting selective AURC by **3.9×** versus line count."
+- "On the right, reliability diagrams verify that CV-regularized Platt scaling keeps predicted failure probabilities honest, achieving **{lm_best['ece']:.3f} ECE** on LaMAR2k, **{md_best['ece']:.3f} ECE** on MegaDepth2k, and cutting overconfident PyTorch MLP calibration error by more than 60%."
 
 ---
 
-### Slide 10 — Centerpiece Headline Result: Risk–Coverage & Pareto `[7:55 – 9:10 | Person B]`
-- "This is our single most important slide—our measurable claim verified in one picture across both LaMAR2k AR captures (top) and MegaDepth2k wild scenes (bottom)."
-- "On the left, the **Risk–Coverage curve** plots selective horizon error as we tighten coverage from 100% down toward 10%. Our calibrated gate (red) dramatically outperforms line-count and inlier heuristics and hugs the theoretical **Oracle lower bound** (dashed black)."
-- "On the right, the **Accuracy vs. Compute Pareto frontier** translates gating into real AR latency. Look directly at the star marker at **80% classical coverage** on LaMAR2k—meaning GeoCalib runs on only **1 in 5 frames**: our gated system reduces mean horizon error by **{op80_cpu['error_reduction_vs_classical_pct']:.1f}%** compared to classical-only, **recovering {op80_cpu['deep_gap_recovered_pct']:.0f}% of GeoCalib's entire accuracy gain**, at just **{op80_cpu['compute_pct_of_deep']:.1f}% of GeoCalib's CPU compute** (**{op80_cpu['speedup_vs_deep']:.1f}× faster**, and **{op80_mps['speedup_vs_deep']:.1f}× faster** on Apple M2 GPU)!"
+### Slide 10 — Centerpiece Headline Result: Risk–Coverage & Pareto `[7:55 – 9:10]`
+- "Slide 10 proves our central measurable claim in one picture across both LaMAR2k AR phone captures (top) and MegaDepth2k outdoor scenes (bottom)."
+- "On the left, the **Risk–Coverage curve** shows selective horizon error as coverage varies from 10% to 100%. Our calibrated gate (solid red) slashes error far below line-count and inlier heuristics and closely tracks the theoretical **Oracle lower bound**."
+- "On the right is the **Hybrid Accuracy vs. Compute Pareto frontier**. Look at the star operating point at **80% classical coverage** on LaMAR2k—where GeoCalib is called on only **20% of frames**: our gated system reduces mean horizon error by **{op80_cpu['error_reduction_vs_classical_pct']:.1f}%** compared with classical-only, **recovering {op80_cpu['deep_gap_recovered_pct']:.0f}% of GeoCalib's total accuracy gain**, at just **{op80_cpu['compute_pct_of_deep']:.1f}% of GeoCalib's CPU compute** (**{op80_cpu['speedup_vs_deep']:.1f}× faster**, and **{op80_mps['speedup_vs_deep']:.1f}× faster** on Apple M2 GPU)!"
 
 ---
 
-### Slide 11 — Cross-Dataset Generalization & Conformal Safety `[9:10 – 10:05 | Person B]`
-- "A fair examiner question is: *does this predictor overfit to one dataset's cameras?* Figure 5 proves it does not."
-- "Panel (a) shows top permutation importances—dominated by universal projective quantities like orientation entropy, Fisher Hessian eigenvalues, and RANSAC score margin."
-- "Panel (b) and the table show **strict zero-shot cross-dataset transfer**: a gate trained only on outdoor Flickr SfM photos (MegaDepth2k) achieves **{cr_md_lm['zero_shot_auroc']:.3f} AUROC zero-shot** on real AR phone frames (LaMAR2k), and conversely LaMAR→MegaDepth achieves **{cr_lm_md['zero_shot_auroc']:.3f} AUROC**. Even better, while base-rate differences shift zero-shot ECE, just **100 target labels** of lightweight Platt recalibration—freezing all model weights—immediately restore ECE down to **{cr_md_lm['recal_100shot_ece']:.3f}**!"
-- "Finally, Panel (c) shows **Learn-Then-Test Conformal Selective Risk Control**: for every target failure budget $\\alpha \\in \\{{5\\%, 10\\%, 15\\%, 20\\%\\}}$, our held-out empirical failure rate sits strictly below $\\alpha$—**100% of finite-sample safety guarantees satisfied** (e.g., at $\\alpha=15\\%$, test risk is only {100*conf_lm.iloc[2]['test_empirical_risk']:.1f}% while keeping {100*conf_lm.iloc[2]['test_coverage']:.0f}% AR coverage)."
+### Slide 11 — Cross-Dataset Generalization & Conformal Safety `[9:10 – 10:05]`
+- "Next, does our predictor generalize across completely different cameras and datasets without memorizing scenes? Figure 5 proves it does."
+- "Panel (a) shows top permutation importances—led by hypothesis score margin, vertical VP support, normal-matrix conditioning, and orientation entropy."
+- "Panel (b) and the table report **strict zero-shot cross-dataset transfer**: a predictor trained purely on internet Flickr photos (MegaDepth2k) achieves **{cr_md_lm['zero_shot_auroc']:.3f} zero-shot AUROC** on LaMAR2k AR phone frames, while LaMAR→MegaDepth achieves **{cr_lm_md['zero_shot_auroc']:.3f}** and LaMAR→YorkUrban achieves **0.858 AUROC**! Furthermore, strict chronological trajectory blocking on LaMAR2k achieves **0.936 AUROC** and unseen-landmark splitting on MegaDepth2k achieves **0.925 AUROC**—ruling out any sequence memorization. And just 100 target images of 2-parameter Platt recalibration bring cross-domain ECE down to **{cr_md_lm['recal_100shot_ece']:.3f}**."
+- "Finally, Panel (c) demonstrates **Learn-Then-Test Conformal Selective Risk Control**: across all four target risk budgets $\\alpha \\in \\{{5\\%, 10\\%, 15\\%, 20\\%\\}}$, 100% of held-out test failure rates stay strictly below $\\alpha$."
 
 ---
 
-### Slide 12 — Honest Comparison with GeoCalib `[10:05 – 10:55 | Person B]`
-- "We want to be completely honest about where GeoCalib wins versus where our hybrid wins."
-- "GeoCalib clearly wins on pure organic scenes without man-made edges, and when camera focal length $K$ is completely unknown (because GeoCalib jointly estimates vertical FoV, whereas classical V3 with a fixed $f=\\max(W,H)$ prior loses accuracy on extreme zoom lenses)."
-- "Where our hybrid wins is real-world **mobile and edge AR**: OS camera APIs like ARKit and ARCore already give us exact intrinsics $K$, and running GeoCalib at 30–60 FPS on mobile hardware is prohibitive. At 70–80% coverage, our gated system achieves **{op80_g['hybrid_mean_err']:.2f}° mean gravity error** at **3–5× lower compute**, while preserving Classical V3's sub-degree precision on architectural scenes."
+### Slide 12 — Honest Comparison with GeoCalib `[10:05 – 10:50]`
+- "We also want to present a completely honest comparison with GeoCalib."
+- "GeoCalib clearly wins when compute is unconstrained on pure foliage or sky, and on uncalibrated internet photos where camera focal length $K$ is completely unknown—because GeoCalib jointly predicts vertical field of view."
+- "Where our calibrated hybrid wins is **real-time mobile AR**, where ARKit and ARCore already supply camera intrinsics $K$ and thermal budgets forbid running deep optimization at 30–60 FPS. At 70–80% coverage, our gated pipeline cuts mean gravity error to **{op80_g['hybrid_mean_err']:.2f}°** at **3–5× lower latency**, and adding a second-stage 5% abstention using GeoCalib's own uncertainty drops horizon error even further to **0.0483**."
 
 ---
 
-### Slide 13 — Qualitative AR Showcase `[10:55 – 11:45 | Both]`
-- **Person A:** "Figure 6 makes the AR impact concrete by projecting a gravity-aligned 3D floor grid and virtual cube onto real held-out frames. In Row 1, a structured scene receives low failure probability—our gate trusts Classical V3, skips GeoCalib, and anchors the virtual cube dead-level in ~20 ms."
-- **Person B:** "In Rows 2 and 3, cluttered and line-scarce scenes cause Classical V3 to fail silently, tilting the AR cube wildly off the true floor. Our calibrated gate immediately spikes $\\hat{{p}}_{{\\text{{fail}}}}$, rejects the classical output, and routes the frame to GeoCalib—snapping the virtual floor and cube flush with the ground-truth dashed green horizon."
+### Slide 13 — Qualitative AR Showcase `[10:50 – 11:30]`
+- "Figure 6 shows what these numbers actually look like inside an AR app by projecting a 3D floor grid and virtual cube onto held-out test frames. In Row 1, our gate sees strong indoor corridor geometry (221 lines, $\\hat{{p}}_{{\\text{{fail}}}} = 0.00$), trusts Classical V3, skips GeoCalib, and places the green AR cube dead-level ($0.6^\circ$ error) in 18 milliseconds."
+- "In Rows 2 and 3—a diagonal staircase hall on LaMAR2k (127 lines) and the Florence Duomo dome on MegaDepth2k (300 lines)—Classical V3 fails silently by $27.0^\circ$ and $25.9^\circ$, tilting the red cube violently off the floor. Our gate immediately flags high failure probability ($0.72$ and $0.91$) and triggers GeoCalib, snapping the cyan virtual cube flat onto the true ground plane ($0.3^\circ$ and $0.7^\circ$ error)."
 
 ---
 
-### Slide 14 — Limitations & Conclusions `[11:45 – 12:25 | Both]`
-- **Person A:** "To conclude honestly, three limitations guide future work: zenith sign disambiguation currently assumes roughly upright roll ($\\pm 45^\circ$), unknown intrinsics degrade classical accuracy without EXIF/API $K$, and extending per-frame gating into a temporal AR IMU/Kalman filter could cut fallback rates even below 5%."
-- **Person B:** "In summary, we delivered three verified contributions: (1) principled RANSAC/$SO(3)$/IRLS upgrades cutting YorkUrban VP error 68% to {y3['vp_median_deg']:.2f}°; (2) a calibrated 45-feature failure predictor reaching {lm_best['auroc']:.3f} AUROC with zero-shot transfer and 100% satisfied conformal guarantees; and (3) a hybrid AR system recovering {op80_cpu['deep_gap_recovered_pct']:.0f}% of GeoCalib's gain at {op80_cpu['compute_pct_of_deep']:.1f}% CPU compute. Thank you—we're happy to take questions!"
+### Slide 14 — Limitations & Conclusions `[11:30 – 12:00]`
+- "To note our limitations honestly: zenith disambiguation assumes camera roll within $\\pm 45^\circ$, unknown intrinsics hurt classical accuracy without OS camera-API $K$, and extending our per-frame gate into a temporal AR IMU filter is a natural next step."
+- "In conclusion, we upgraded classical VP estimation by 62% on YorkUrbanDB ({y3['vp_median_deg']:.2f}°), built a sub-millisecond white-box calibrated failure gate reaching {lm_best['auroc']:.3f} AUROC with finite-sample conformal guarantees, and recovered {op80_cpu['deep_gap_recovered_pct']:.0f}% of GeoCalib's accuracy gain on real AR frames at nearly 5× faster CPU speed. Thank you—we'd love to take your questions!"
 
 ---
 
@@ -171,19 +184,19 @@ def build_script() -> None:
    - *A:* Checking download availability upfront revealed HLW requires manual lab form approval from WashU with no public direct link. MegaDepth2k (2,000 outdoor Flickr SfM photos) matches HLW's exact SfM-derived in-the-wild distribution, while LaMAR2k (2,000 real AR phone captures) aligns directly with our AR framing—and we still provide a drop-in HLW CSV loader (`src/datasets/hlw.py`) so the exact same pipeline runs on HLW out of the box.
 
 2. **Q: Doesn't giving Classical V3 ground-truth intrinsics $K$ give it an unfair advantage over GeoCalib?**
-   - *A:* Great question—we explicitly evaluate **both** regimes! In mobile AR (ARKit/ARCore), exact factory-calibrated intrinsics $K$ are provided by the OS camera API on every frame, so Known-$K$ reflects real AR deployment (and we also give GeoCalib Known-$K$ for horizon projection so the comparison is fair). For pure uncalibrated single images without EXIF, we also evaluated uncalibrated Prior-$K$ ($f = \\max(W,H)$) in Table 1 and verified our failure gate still achieves **~0.89 AUROC** even without $K$.
+   - *A:* Great question—we explicitly evaluate **both** regimes! In mobile AR (ARKit/ARCore), exact factory-calibrated intrinsics $K$ are provided by the OS camera API on every frame, so Known-$K$ reflects real AR deployment (and we also give GeoCalib Known-$K$ for horizon projection so the comparison is fair). For pure uncalibrated single images without EXIF, we also evaluated uncalibrated Prior-$K$ ($f = \\max(W,H)$) in Table 1 and verified our failure gate still achieves **{u_lm_r['auroc']:.3f} AUROC** on LaMAR2k even without $K$.
 
 3. **Q: Why not just use GeoCalib's own internal `gravity_uncertainty` instead of running classical first?**
    - *A:* GeoCalib only outputs `gravity_uncertainty` *after* paying 100% of the deep neural network + Levenberg–Marquardt compute cost ({gc_cpu_ms:.0f} ms CPU / {gc_mps_ms:.0f} ms GPU). Our failure predictor runs on classical outputs in **<1.2 ms** *before* deciding whether GeoCalib is needed at all, saving ~75–80% of deep compute!
 
-4. **Q: Why is the Classical V3 failure rate 26% on LaMAR2k but 67% on MegaDepth2k?**
+4. **Q: Why is the Classical V3 failure rate {l_all['fail_rate_hor005_pct']:.1f}% on LaMAR2k but {m_all['fail_rate_hor005_pct']:.1f}% on MegaDepth2k?**
    - *A:* Two physical reasons: (1) MegaDepth2k includes many outdoor landmarks surrounded by trees, sky, statues, and crowds with weak Manhattan structure; (2) MegaDepth2k includes narrow-FoV telephoto zoom lenses (`vFoV ~ 20°–35°`), where even a modest $4.5^\circ$ pitch error shifts the horizon by $f\\tan(4.5^\circ)/H \\approx 16\\%$ of image height! Notice our gate adapts seamlessly to both regimes ({lm_best['auroc']:.3f} and {md_best['auroc']:.3f} AUROC).
 
 5. **Q: How does your bootstrap stability feature work, and what is its latency overhead?**
    - *A:* We run 4 lightweight jackknife restarts on random 80% subsets of detected Hough segments (using 1/4 the RANSAC iterations and 4 IRLS steps) and measure the mean/max/std pairwise angular spread of the resulting zenith vectors. On clean architecture, all subsamples lock onto the exact same frame (<0.5° spread); on foliage/clutter they scatter >15°. Total classical latency increases modestly from {float(lat['classical_irls_noboot_ms']):.1f} ms to {c_ms:.1f} ms—still ~{gc_cpu_ms/c_ms:.0f}× faster than GeoCalib CPU.
 
 6. **Q: Why did zero-shot ECE rise under cross-dataset transfer, and how did you fix it?**
-   - *A:* Ranking quality (`AUROC`) transfers strongly zero-shot ({cr_md_lm['zero_shot_auroc']:.3f} MegaDepth→LaMAR) because geometric cues are universal, but **base failure rates** differ sharply between domains (67% on MegaDepth vs. 26% on LaMAR). Platt scaling has only 2 scalar parameters (slope + intercept), so refitting *only* those 2 parameters on 100 target calibration images—keeping the entire predictor frozen—immediately corrects base-rate shift and restores ECE to **{cr_md_lm['recal_100shot_ece']:.3f}**.
+   - *A:* Ranking quality (`AUROC`) transfers strongly zero-shot ({cr_md_lm['zero_shot_auroc']:.3f} MegaDepth→LaMAR) because geometric cues are universal, but **base failure rates** differ sharply between domains ({m_all['fail_rate_hor005_pct']:.1f}% on MegaDepth vs. {l_all['fail_rate_hor005_pct']:.1f}% on LaMAR). Platt scaling has only 2 scalar parameters (slope + intercept), so refitting *only* those 2 parameters on 100 target calibration images—keeping the entire predictor frozen—immediately corrects base-rate shift and restores ECE to **{cr_md_lm['recal_100shot_ece']:.3f}**.
 
 7. **Q: What exactly does your Conformal Selective Risk Control (Learn-Then-Test) guarantee?**
    - *A:* Unlike ad-hoc probability thresholds, LTT makes zero parametric distributional assumptions (only exchangeability of calibration and test frames). Using Bonferroni-corrected exact Clopper–Pearson binomial upper bounds on the calibration set, it selects $\\theta^*$ such that with probability $\\ge 1 - \\delta$ (95%), the selective failure rate on unseen accepted AR frames will not exceed user tolerance $\\alpha$. Every single test budget ($5\\%, 10\\%, 15\\%, 20\\%$) satisfied its guarantee empirically.

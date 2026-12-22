@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-Person B: Pretrained GeoCalib (ECCV 2024) Benchmark & Latency Measurement.
+Pretrained GeoCalib (ECCV 2024) Benchmark & Latency Measurement.
 
 Runs ETH Zurich's official GeoCalib pinhole model on YorkUrbanDB, LaMAR2k, and MegaDepth2k,
 recording exact horizon error, gravity/roll/pitch error, predicted vFoV, internal GeoCalib
